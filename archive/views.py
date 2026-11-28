@@ -19,19 +19,22 @@ def signup(request):
     return render(request, 'registration/signup.html', {'form': form})
 
 
+# Used by the craft list page and the API
+def filter_crafts(params):
+    crafts = Craft.objects.all()
+    if params.get('craft_type'):
+        crafts = crafts.filter(craft_type=params['craft_type'])
+    if params.get('region'):
+        crafts = crafts.filter(region__icontains=params['region'])
+    return crafts
+
+
 class CraftListView(ListView):
     model = Craft
     paginate_by = 12
 
     def get_queryset(self):
-        crafts = Craft.objects.all()
-        craft_type = self.request.GET.get('craft_type')
-        region = self.request.GET.get('region')
-        if craft_type:
-            crafts = crafts.filter(craft_type=craft_type)
-        if region:
-            crafts = crafts.filter(region__icontains=region)
-        return crafts
+        return filter_crafts(self.request.GET)
 
     def get_context_data(self, **kwargs):
         return super().get_context_data(filter_form=CraftFilterForm(self.request.GET), **kwargs)

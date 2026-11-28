@@ -1,9 +1,13 @@
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from .models import Craft, User
+from .models import Craft, Follow, User
 from .serializers import CraftSerializer, RegisterSerializer, StorySerializer, UserSerializer
+from .views import filter_crafts
 
 
 class RegisterView(generics.CreateAPIView):
@@ -18,8 +22,15 @@ class UserDetailView(generics.RetrieveAPIView):
 
 
 class CraftListView(generics.ListCreateAPIView):
-    queryset = Craft.objects.all()
     serializer_class = CraftSerializer
+
+    def get_queryset(self):
+        return filter_crafts(self.request.query_params)
+
+    # Shows the two filters in Swagger
+    @extend_schema(parameters=[OpenApiParameter('craft_type'), OpenApiParameter('region')])
+    def get(self, request):
+        return super().get(request)
 
     def perform_create(self, serializer):
         serializer.save(contributor=self.request.user)
@@ -41,3 +52,28 @@ class StoryListView(generics.ListCreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(craft=self.get_craft(), author=self.request.user)
+
+
+class FeedView(generics.ListAPIView):
+    serializer_class = CraftSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Craft.objects.filter(contributor__followers__follower=self.request.user)
+
+
+class FollowView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    @extend_schema(request=None, responses={201: None, 200: None, 400: None})
+    def post(self, request, username):
+        target = get_object_or_404(User, username=username)
+        if target == request.user:
+            return Response({'detail': 'You cannot follow yourself.'}, status=400)
+        follow, created = Follow.objects.get_or_create(follower=request.user, following=target)
+        return Response(status=201 if created else 200)
+
+    @extend_schema(responses={204: None})
+    def delete(self, request, username):
+        Follow.objects.filter(follower=request.user, following__username=username).delete()
+        return Response(status=204)

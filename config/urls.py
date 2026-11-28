@@ -18,6 +18,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from rest_framework.authtoken.views import obtain_auth_token
 
 from archive import api, views
@@ -39,6 +40,10 @@ urlpatterns = [
     path('api/crafts/<int:pk>/', api.CraftDetailView.as_view()),
     path('api/crafts/<int:pk>/stories/', api.StoryListView.as_view()),
     path('api/users/<str:username>/', api.UserDetailView.as_view()),
+    path('api/users/<str:username>/follow/', api.FollowView.as_view()),
+    path('api/feed/', api.FeedView.as_view()),
+    path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
+    path('api/docs/', SpectacularSwaggerView.as_view()),
 ]
 
 # Serve uploaded photos locally (only works when DEBUG is on)
