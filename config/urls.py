@@ -24,6 +24,7 @@ from archive import views
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.CraftListView.as_view(), name='home'),
+    path('feed/', views.FeedView.as_view(), name='feed'),
     path('crafts/new/', views.CraftCreateView.as_view(), name='craft_create'),
     path('crafts/<int:pk>/', views.craft_detail, name='craft_detail'),
     path('users/<str:username>/', views.profile, name='profile'),
