@@ -307,3 +307,39 @@ class FeedTests(TestCase):
 
     def test_feed_needs_login(self):
         self.assertRedirects(self.client.get('/feed/'), '/accounts/login/?next=/feed/')
+
+
+class FilterTests(TestCase):
+    def setUp(self):
+        self.ayse = User.objects.create_user(username='ayse', password='testpass123')
+        self.add('Uşak kilim', 'kilim', 'Uşak, Aegean')
+        self.add('Uşak bowl', 'pottery', 'Uşak, Aegean')
+        self.add('Kütahya tile', 'pottery', 'Kütahya')
+
+    def add(self, title, craft_type, region):
+        Craft.objects.create(
+            title=title, description='x', craft_type=craft_type, region=region,
+            photo='crafts/x.gif', contributor=self.ayse,
+        )
+
+    def titles(self, query):
+        return {craft.title for craft in self.client.get('/', query).context['craft_list']}
+
+    def test_filter_by_type(self):
+        self.assertEqual(self.titles({'craft_type': 'kilim'}), {'Uşak kilim'})
+
+    def test_filter_by_part_of_region_ignoring_case(self):
+        self.assertEqual(self.titles({'region': 'uşak'}), {'Uşak kilim', 'Uşak bowl'})
+
+    def test_filters_combined(self):
+        self.assertEqual(self.titles({'craft_type': 'pottery', 'region': 'Uşak'}), {'Uşak bowl'})
+
+    def test_no_match_message(self):
+        response = self.client.get('/', {'craft_type': 'glass'})
+        self.assertContains(response, 'No crafts match your filters.')
+
+    def test_filter_stays_in_next_page_link(self):
+        for i in range(12):
+            self.add(f'Kilim {i}', 'kilim', 'Uşak')
+        response = self.client.get('/', {'craft_type': 'kilim'})
+        self.assertContains(response, '?craft_type=kilim&amp;page=2')
