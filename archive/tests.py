@@ -78,3 +78,40 @@ class AdminTests(TestCase):
         self.client.force_login(admin_user)
         for url in ['/admin/archive/user/', '/admin/archive/craft/', '/admin/archive/story/', '/admin/archive/follow/']:
             self.assertEqual(self.client.get(url).status_code, 200, url)
+
+
+class AuthPageTests(TestCase):
+    def test_signup_creates_user_and_logs_in(self):
+        response = self.client.post('/accounts/signup/', {
+            'username': 'ayse', 'email': 'ayse@example.com',
+            'password1': 'Strong-pass-123', 'password2': 'Strong-pass-123',
+        })
+        self.assertRedirects(response, '/')
+        self.assertTrue(User.objects.filter(username='ayse').exists())
+        self.assertEqual(int(self.client.session['_auth_user_id']), User.objects.get(username='ayse').pk)
+
+    def test_signup_rejects_taken_username(self):
+        User.objects.create_user(username='ayse', password='testpass123')
+        response = self.client.post('/accounts/signup/', {
+            'username': 'ayse', 'password1': 'Strong-pass-123', 'password2': 'Strong-pass-123',
+        })
+        self.assertContains(response, 'A user with that username already exists.')
+
+    def test_signup_requires_email(self):
+        self.client.post('/accounts/signup/', {
+            'username': 'ayse', 'password1': 'Strong-pass-123', 'password2': 'Strong-pass-123',
+        })
+        self.assertFalse(User.objects.filter(username='ayse').exists())
+
+    def test_login_and_logout(self):
+        User.objects.create_user(username='ayse', password='testpass123')
+        response = self.client.post('/accounts/login/', {'username': 'ayse', 'password': 'testpass123'})
+        self.assertRedirects(response, '/')
+        self.client.post('/accounts/logout/')
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_login_with_wrong_password_fails(self):
+        User.objects.create_user(username='ayse', password='testpass123')
+        response = self.client.post('/accounts/login/', {'username': 'ayse', 'password': 'wrong'})
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('_auth_user_id', self.client.session)

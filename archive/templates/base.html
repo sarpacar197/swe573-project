@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Craft Heritage Archive</title>
+  <style>
+    body { margin: 0; font-family: "Times New Roman", serif; font-size: 18px; background: white; color: black; }
+    nav { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 12px 24px; background: #7a1f1f; color: white; }
+    nav a { color: white; }
+    nav .home { margin-right: auto; font-size: 24px; text-decoration: none; }
+    nav form { margin: 0; }
+    main { max-width: 900px; margin: 0 auto; padding: 16px 24px; }
+    h1 { border-bottom: 2px solid #7a1f1f; padding-bottom: 8px; }
+    label { font-weight: bold; }
+    input, textarea, select { display: block; width: 100%; max-width: 420px; box-sizing: border-box; padding: 8px; margin: 4px 0; font: inherit; border: 1px solid #888; }
+    button { font: inherit; padding: 6px 18px; background: white; color: #7a1f1f; border: 1px solid #7a1f1f; cursor: pointer; }
+    .helptext { font-size: 15px; color: #555; }
+    .errorlist { color: #b00020; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a class="home" href="{% url 'home' %}">Craft Heritage Archive</a>
+    {% if user.is_authenticated %}
+      <span>{{ user.username }}</span>
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Log out</button>
+      </form>
+    {% else %}
+      <a href="{% url 'login' %}">Log in</a>
+      <a href="{% url 'signup' %}">Sign up</a>
+    {% endif %}
+  </nav>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>
