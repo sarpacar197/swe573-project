@@ -1,8 +1,11 @@
+import tempfile
+from base64 import b64decode
 from datetime import timedelta
 
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, transaction
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 
 from .models import Craft, Follow, Story
@@ -115,3 +118,70 @@ class AuthPageTests(TestCase):
         response = self.client.post('/accounts/login/', {'username': 'ayse', 'password': 'wrong'})
         self.assertEqual(response.status_code, 200)
         self.assertNotIn('_auth_user_id', self.client.session)
+
+
+# The smallest valid image: a 1x1 pixel GIF
+GIF = b64decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==')
+
+
+# Uploaded test photos go to a temporary folder, not to media/
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp())
+class CraftPageTests(TestCase):
+    def setUp(self):
+        self.ayse = User.objects.create_user(username='ayse', password='testpass123')
+
+    def post_craft(self, photo, title='Uşak carpet'):
+        return self.client.post('/crafts/new/', {
+            'title': title, 'description': 'Wool carpet', 'craft_type': 'carpet',
+            'region': 'Uşak', 'photo': photo,
+        })
+
+    def test_add_craft_sets_contributor(self):
+        self.client.force_login(self.ayse)
+        response = self.post_craft(SimpleUploadedFile('usak.gif', GIF))
+        craft = Craft.objects.get()
+        self.assertRedirects(response, f'/crafts/{craft.pk}/')
+        self.assertEqual(craft.contributor, self.ayse)
+
+    def test_add_craft_needs_login(self):
+        response = self.client.get('/crafts/new/')
+        self.assertRedirects(response, '/accounts/login/?next=/crafts/new/')
+
+    def test_empty_title_is_rejected(self):
+        self.client.force_login(self.ayse)
+        response = self.post_craft(SimpleUploadedFile('usak.gif', GIF), title='')
+        self.assertContains(response, 'This field is required.')
+        self.assertEqual(Craft.objects.count(), 0)
+
+    def test_photo_must_be_an_image(self):
+        self.client.force_login(self.ayse)
+        response = self.post_craft(SimpleUploadedFile('file.pdf', b'not an image'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Craft.objects.count(), 0)
+
+    def test_photo_over_5_mb_is_rejected(self):
+        self.client.force_login(self.ayse)
+        response = self.post_craft(SimpleUploadedFile('big.gif', GIF + b'0' * 5 * 1024 * 1024))
+        self.assertContains(response, 'Photo must be 5 MB or smaller.')
+        self.assertEqual(Craft.objects.count(), 0)
+
+    def test_list_shows_12_crafts_per_page(self):
+        for i in range(13):
+            Craft.objects.create(
+                title=f'Craft {i}', description='x', craft_type='carpet',
+                region='Uşak', photo='crafts/x.gif', contributor=self.ayse,
+            )
+        self.assertEqual(len(self.client.get('/').context['craft_list']), 12)
+        self.assertEqual(len(self.client.get('/?page=2').context['craft_list']), 1)
+
+    def test_detail_page_shows_craft(self):
+        craft = Craft.objects.create(
+            title='Uşak carpet', description='Wool carpet', craft_type='carpet',
+            region='Uşak', photo='crafts/x.gif', contributor=self.ayse,
+        )
+        response = self.client.get(f'/crafts/{craft.pk}/')
+        self.assertContains(response, 'Wool carpet')
+        self.assertContains(response, 'ayse')
+
+    def test_unknown_craft_gives_404(self):
+        self.assertEqual(self.client.get('/crafts/999/').status_code, 404)
