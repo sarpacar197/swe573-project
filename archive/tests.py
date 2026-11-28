@@ -1,9 +1,12 @@
+import os
 import tempfile
 from base64 import b64decode
 from datetime import timedelta
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.db import IntegrityError, transaction
 from django.test import TestCase, override_settings
 from django.utils import timezone
@@ -475,3 +478,13 @@ class AccessibilityTests(TestCase):
                 self.assertContains(response, tag, count=1)
         for url in ['/', detail]:
             self.assertContains(self.client.get(url), 'alt="Uşak carpet"')
+
+
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp())
+class SeedDemoTests(TestCase):
+    @patch.dict(os.environ, {'DEMO_PASSWORD': 'testpass123'})
+    def test_demo_user_can_log_in_and_has_a_feed(self):
+        call_command('seed_demo', verbosity=0)
+        self.assertTrue(self.client.login(username='demo_test', password='testpass123'))
+        self.assertEqual(len(self.client.get('/feed/').context['craft_list']), 5)
+        self.assertEqual(Story.objects.count(), 4)
