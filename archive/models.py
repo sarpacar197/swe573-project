@@ -45,7 +45,6 @@ class Story(models.Model):
 
     class Meta:
         ordering = ['created_at']
-        verbose_name_plural = 'stories'
 
     def __str__(self):
         return f'{self.author} on {self.craft}'
