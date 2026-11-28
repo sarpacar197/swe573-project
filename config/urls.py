@@ -17,10 +17,17 @@ Including another URLconf
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path
+from django.urls import include, path
+from django.views.generic import TemplateView
+
+from archive import views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', TemplateView.as_view(template_name='home.html'), name='home'),
+    path('accounts/signup/', views.signup, name='signup'),
+    # Django's built-in login, logout and password views
+    path('accounts/', include('django.contrib.auth.urls')),
 ]
 
 # Serve uploaded photos locally (only works when DEBUG is on)
