@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h1>{{ craft.title }}</h1>
+  <img src="{{ craft.photo.url }}" alt="{{ craft.title }}">
+  <p>{{ craft.get_craft_type_display }}, {{ craft.region }}</p>
+  {{ craft.description|linebreaks }}
+  <p>Added by {{ craft.contributor }} on {{ craft.created_at|date }}</p>
+{% endblock %}
