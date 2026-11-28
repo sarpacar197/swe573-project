@@ -6,7 +6,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, ListView
 
-from .forms import SignUpForm, StoryForm
+from .forms import CraftFilterForm, SignUpForm, StoryForm
 from .models import Craft, Follow, User
 
 
@@ -22,6 +22,19 @@ def signup(request):
 class CraftListView(ListView):
     model = Craft
     paginate_by = 12
+
+    def get_queryset(self):
+        crafts = Craft.objects.all()
+        craft_type = self.request.GET.get('craft_type')
+        region = self.request.GET.get('region')
+        if craft_type:
+            crafts = crafts.filter(craft_type=craft_type)
+        if region:
+            crafts = crafts.filter(region__icontains=region)
+        return crafts
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(filter_form=CraftFilterForm(self.request.GET), **kwargs)
 
 
 class FeedView(LoginRequiredMixin, CraftListView):

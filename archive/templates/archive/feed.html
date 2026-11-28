@@ -2,6 +2,8 @@
 
 {% block heading %}Feed{% endblock %}
 
+{% block filters %}{% endblock %}
+
 {% block empty %}
   {% if user.following.exists %}
     The people you follow have not added any crafts yet.
