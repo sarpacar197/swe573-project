@@ -5,11 +5,11 @@
   <img src="{{ craft.photo.url }}" alt="{{ craft.title }}">
   <p>{{ craft.get_craft_type_display }}, {{ craft.region }}</p>
   {{ craft.description|linebreaks }}
-  <p>Added by {{ craft.contributor }} on {{ craft.created_at|date }}</p>
+  <p>Added by <a href="{% url 'profile' craft.contributor.username %}">{{ craft.contributor }}</a> on {{ craft.created_at|date }}</p>
 
   <h2>Making stories</h2>
   {% for story in craft.stories.all %}
-    <p><strong>{{ story.author }}</strong>, {{ story.created_at|date }}</p>
+    <p><a href="{% url 'profile' story.author.username %}">{{ story.author }}</a>, {{ story.created_at|date }}</p>
     {{ story.body|linebreaks }}
   {% empty %}
     <p>No stories yet.</p>
