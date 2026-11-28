@@ -1,9 +1,10 @@
 from django.contrib.auth import login
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.shortcuts import redirect, render
-from django.views.generic import CreateView, DetailView, ListView
+from django.contrib.auth.views import redirect_to_login
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.generic import CreateView, ListView
 
-from .forms import SignUpForm
+from .forms import SignUpForm, StoryForm
 from .models import Craft
 
 
@@ -21,8 +22,18 @@ class CraftListView(ListView):
     paginate_by = 12
 
 
-class CraftDetailView(DetailView):
-    model = Craft
+def craft_detail(request, pk):
+    craft = get_object_or_404(Craft, pk=pk)
+    form = StoryForm(request.POST or None)
+    if request.method == 'POST':
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.path)
+        if form.is_valid():
+            form.instance.craft = craft
+            form.instance.author = request.user
+            form.save()
+            return redirect(craft)
+    return render(request, 'archive/craft_detail.html', {'craft': craft, 'form': form})
 
 
 class CraftCreateView(LoginRequiredMixin, CreateView):

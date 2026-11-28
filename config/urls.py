@@ -25,7 +25,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.CraftListView.as_view(), name='home'),
     path('crafts/new/', views.CraftCreateView.as_view(), name='craft_create'),
-    path('crafts/<int:pk>/', views.CraftDetailView.as_view(), name='craft_detail'),
+    path('crafts/<int:pk>/', views.craft_detail, name='craft_detail'),
     path('accounts/signup/', views.signup, name='signup'),
     # Django's built-in login, logout and password views
     path('accounts/', include('django.contrib.auth.urls')),

@@ -185,3 +185,37 @@ class CraftPageTests(TestCase):
 
     def test_unknown_craft_gives_404(self):
         self.assertEqual(self.client.get('/crafts/999/').status_code, 404)
+
+
+class StoryPageTests(TestCase):
+    def setUp(self):
+        self.ayse = User.objects.create_user(username='ayse', password='testpass123')
+        self.craft = Craft.objects.create(
+            title='Uşak carpet', description='Wool carpet', craft_type='carpet',
+            region='Uşak', photo='crafts/x.gif', contributor=self.ayse,
+        )
+        self.url = f'/crafts/{self.craft.pk}/'
+
+    def test_logged_in_user_adds_story(self):
+        # ayse is also the contributor, so this covers writing on your own craft
+        self.client.force_login(self.ayse)
+        response = self.client.post(self.url, {'body': 'Knot by knot'})
+        self.assertRedirects(response, self.url)
+        self.assertEqual(Story.objects.get().author, self.ayse)
+        self.assertContains(self.client.get(self.url), 'Knot by knot')
+
+    def test_empty_story_is_rejected(self):
+        self.client.force_login(self.ayse)
+        response = self.client.post(self.url, {'body': ''})
+        self.assertContains(response, 'This field is required.')
+        self.assertEqual(Story.objects.count(), 0)
+
+    def test_visitor_sees_login_link_instead_of_form(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Log in to add a making story.')
+        self.assertNotContains(response, 'Add story')
+
+    def test_visitor_cannot_post_story(self):
+        response = self.client.post(self.url, {'body': 'Knot by knot'})
+        self.assertRedirects(response, f'/accounts/login/?next={self.url}')
+        self.assertEqual(Story.objects.count(), 0)
