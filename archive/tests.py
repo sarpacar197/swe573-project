@@ -8,6 +8,8 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
+from rest_framework.authtoken.models import Token
+
 from .models import Craft, Follow, Story
 
 User = get_user_model()
@@ -343,3 +345,76 @@ class FilterTests(TestCase):
             self.add(f'Kilim {i}', 'kilim', 'Uşak')
         response = self.client.get('/', {'craft_type': 'kilim'})
         self.assertContains(response, '?craft_type=kilim&amp;page=2')
+
+
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp())
+class ApiTests(TestCase):
+    def setUp(self):
+        self.ayse = User.objects.create_user(
+            username='ayse', email='ayse@example.com', password='testpass123', bio='Weaver',
+        )
+        token = Token.objects.create(user=self.ayse)
+        self.auth = {'Authorization': f'Token {token.key}'}
+        self.craft = Craft.objects.create(
+            title='Uşak carpet', description='Wool carpet', craft_type='carpet',
+            region='Uşak', photo='crafts/x.gif', contributor=self.ayse,
+        )
+
+    def test_register(self):
+        response = self.client.post('/api/auth/register/', {
+            'username': 'mehmet', 'email': 'mehmet@example.com', 'password': 'Strong-pass-123',
+        })
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json(), {'username': 'mehmet', 'email': 'mehmet@example.com'})
+        self.assertTrue(User.objects.get(username='mehmet').check_password('Strong-pass-123'))
+
+    def test_register_rejects_bad_data(self):
+        good = {'username': 'mehmet', 'email': 'mehmet@example.com', 'password': 'Strong-pass-123'}
+        for bad in [{'username': 'ayse'}, {'email': ''}, {'password': '123'}]:
+            response = self.client.post('/api/auth/register/', {**good, **bad})
+            self.assertEqual(response.status_code, 400, bad)
+
+    def test_token(self):
+        response = self.client.post('/api/auth/token/', {'username': 'ayse', 'password': 'testpass123'})
+        self.assertEqual(response.json(), {'token': self.ayse.auth_token.key})
+        response = self.client.post('/api/auth/token/', {'username': 'ayse', 'password': 'wrong'})
+        self.assertEqual(response.status_code, 400)
+
+    def test_list_and_get_crafts(self):
+        self.assertEqual(self.client.get('/api/crafts/').json()['count'], 1)
+        craft = self.client.get(f'/api/crafts/{self.craft.pk}/').json()
+        self.assertEqual(craft['title'], 'Uşak carpet')
+        self.assertEqual(craft['contributor'], 'ayse')
+        self.assertEqual(self.client.get('/api/crafts/999/').status_code, 404)
+
+    def test_create_craft(self):
+        response = self.client.post('/api/crafts/', {
+            'title': 'Kilim', 'description': 'x', 'craft_type': 'kilim', 'region': 'Uşak',
+            'photo': SimpleUploadedFile('kilim.gif', GIF),
+        }, headers=self.auth)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()['contributor'], 'ayse')
+
+    def test_create_craft_rejects_big_photo(self):
+        response = self.client.post('/api/crafts/', {
+            'title': 'Kilim', 'description': 'x', 'craft_type': 'kilim', 'region': 'Uşak',
+            'photo': SimpleUploadedFile('big.gif', GIF + b'0' * 5 * 1024 * 1024),
+        }, headers=self.auth)
+        self.assertEqual(response.status_code, 400)
+
+    def test_add_and_list_stories(self):
+        url = f'/api/crafts/{self.craft.pk}/stories/'
+        response = self.client.post(url, {'body': 'Knot by knot'}, headers=self.auth)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.json()['author'], 'ayse')
+        self.assertEqual(self.client.get(url).json()['count'], 1)
+        self.assertEqual(self.client.get('/api/crafts/999/stories/').status_code, 404)
+
+    def test_writes_need_token(self):
+        self.assertEqual(self.client.post('/api/crafts/').status_code, 401)
+        self.assertEqual(self.client.post(f'/api/crafts/{self.craft.pk}/stories/').status_code, 401)
+
+    def test_profile(self):
+        self.assertEqual(self.client.get('/api/users/ayse/').json(), {
+            'username': 'ayse', 'bio': 'Weaver', 'region': '', 'followers_count': 0, 'following_count': 0,
+        })

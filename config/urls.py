@@ -18,8 +18,9 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
+from rest_framework.authtoken.views import obtain_auth_token
 
-from archive import views
+from archive import api, views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -32,6 +33,12 @@ urlpatterns = [
     path('accounts/signup/', views.signup, name='signup'),
     # Django's built-in login, logout and password views
     path('accounts/', include('django.contrib.auth.urls')),
+    path('api/auth/register/', api.RegisterView.as_view()),
+    path('api/auth/token/', obtain_auth_token),
+    path('api/crafts/', api.CraftListView.as_view()),
+    path('api/crafts/<int:pk>/', api.CraftDetailView.as_view()),
+    path('api/crafts/<int:pk>/stories/', api.StoryListView.as_view()),
+    path('api/users/<str:username>/', api.UserDetailView.as_view()),
 ]
 
 # Serve uploaded photos locally (only works when DEBUG is on)
