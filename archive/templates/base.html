@@ -4,12 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Craft Heritage Archive</title>
+  <style>
+    body { max-width: 720px; margin: 0 auto; padding: 8px; font-family: "Times New Roman", serif; background: white; color: black; }
+    nav { display: flex; gap: 12px; }
+    input, textarea, select { display: block; }
+  </style>
 </head>
 <body>
   <nav>
     <a href="{% url 'home' %}">Craft Heritage Archive</a>
     {% if user.is_authenticated %}
-      {{ user.username }}
+      <span>{{ user.username }}</span>
       <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}
         <button type="submit">Log out</button>
