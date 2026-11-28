@@ -2,4 +2,58 @@
 
 A community archive of local and traditional handicrafts (hand-woven carpets, kilims, pottery and more). Users add crafts they know, others add how they are made, and everyone can follow contributors and search by craft type and region.
 
+## Requirements
 
+- Git
+- Docker, or Python 3.12 or newer if you run it without Docker
+
+```
+git clone https://github.com/sarpacar197/swe573-project.git
+cd swe573-project
+```
+
+## Run with Docker
+
+```
+docker build -t craft-archive .
+docker run --name craft-archive -p 8000:8000 -e DEBUG=1 craft-archive
+```
+
+Open http://localhost:8000. The container uses SQLite, so the data is gone when the container is removed.
+
+To create an admin user for http://localhost:8000/admin/, in a second terminal:
+
+```
+docker exec -it craft-archive python manage.py createsuperuser
+```
+
+## Run without Docker
+
+```
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+```
+
+On Linux and macOS the second line is `source .venv/bin/activate`.
+
+## Run the tests
+
+```
+python manage.py test -v 2
+```
+
+## Environment variables
+
+All of them are optional when running locally.
+
+| Name | Meaning | Default |
+|---|---|---|
+| `SECRET_KEY` | Django secret key, must be set in production | a key for local use only |
+| `DEBUG` | `1` is on, anything else is off. Use `0` in production | `1` |
+| `ALLOWED_HOSTS` | Host names, separated by commas | `localhost,127.0.0.1` |
+| `PORT` | Port inside the container | `8000` |
+
+The API documentation (Swagger UI) is at `/api/docs/`.
