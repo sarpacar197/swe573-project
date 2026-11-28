@@ -24,6 +24,14 @@ class CraftListView(ListView):
     paginate_by = 12
 
 
+class FeedView(LoginRequiredMixin, CraftListView):
+    template_name = 'archive/feed.html'
+
+    def get_queryset(self):
+        # Crafts whose contributor has the current user among their followers
+        return Craft.objects.filter(contributor__followers__follower=self.request.user)
+
+
 def craft_detail(request, pk):
     craft = get_object_or_404(Craft, pk=pk)
     form = StoryForm(request.POST or None)

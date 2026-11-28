@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 
 {% block content %}
-  <h1>Crafts</h1>
+  <h1>{% block heading %}Crafts{% endblock %}</h1>
   <ul class="crafts">
     {% for craft in craft_list %}
       <li>
@@ -12,7 +12,7 @@
         <br>{{ craft.get_craft_type_display }}, {{ craft.region }}
       </li>
     {% empty %}
-      <li>No crafts yet.</li>
+      <li>{% block empty %}No crafts yet.{% endblock %}</li>
     {% endfor %}
   </ul>
   {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}

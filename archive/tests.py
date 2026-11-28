@@ -267,3 +267,43 @@ class ProfileAndFollowTests(TestCase):
     def test_follow_needs_post(self):
         self.client.force_login(self.ayse)
         self.assertEqual(self.client.get('/users/mehmet/follow/').status_code, 405)
+
+
+class FeedTests(TestCase):
+    def setUp(self):
+        self.ayse = User.objects.create_user(username='ayse', password='testpass123')
+        self.mehmet = User.objects.create_user(username='mehmet', password='testpass123')
+        self.ali = User.objects.create_user(username='ali', password='testpass123')
+        for user in [self.ayse, self.mehmet, self.ali]:
+            Craft.objects.create(
+                title=f'Craft of {user}', description='x', craft_type='other', region='x',
+                photo='crafts/x.gif', contributor=user,
+            )
+
+    def test_feed_shows_only_followed_users(self):
+        Follow.objects.create(follower=self.ayse, following=self.mehmet)
+        self.client.force_login(self.ayse)
+        response = self.client.get('/feed/')
+        self.assertContains(response, 'Craft of mehmet')
+        self.assertNotContains(response, 'Craft of ali')
+        self.assertNotContains(response, 'Craft of ayse')
+
+    def test_feed_is_newest_first_and_paginated(self):
+        Follow.objects.create(follower=self.ayse, following=self.mehmet)
+        for i in range(12):
+            newest = Craft.objects.create(
+                title=f'Craft {i}', description='x', craft_type='other', region='x',
+                photo='crafts/x.gif', contributor=self.mehmet,
+            )
+        Craft.objects.filter(pk=newest.pk).update(created_at=timezone.now() + timedelta(days=1))
+        self.client.force_login(self.ayse)
+        page = self.client.get('/feed/').context['craft_list']
+        self.assertEqual(len(page), 12)
+        self.assertEqual(page[0], newest)
+
+    def test_empty_feed_message(self):
+        self.client.force_login(self.ayse)
+        self.assertContains(self.client.get('/feed/'), 'You are not following anyone yet.')
+
+    def test_feed_needs_login(self):
+        self.assertRedirects(self.client.get('/feed/'), '/accounts/login/?next=/feed/')

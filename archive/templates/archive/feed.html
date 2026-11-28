@@ -1,0 +1,12 @@
+{% extends 'archive/craft_list.html' %}
+
+{% block heading %}Feed{% endblock %}
+
+{% block empty %}
+  {% if user.following.exists %}
+    The people you follow have not added any crafts yet.
+  {% else %}
+    You are not following anyone yet.
+  {% endif %}
+  <a href="{% url 'home' %}">Browse crafts</a>
+{% endblock %}
