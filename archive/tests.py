@@ -97,6 +97,12 @@ class AuthPageTests(TestCase):
         })
         self.assertContains(response, 'A user with that username already exists.')
 
+    def test_signup_requires_email(self):
+        self.client.post('/accounts/signup/', {
+            'username': 'ayse', 'password1': 'Strong-pass-123', 'password2': 'Strong-pass-123',
+        })
+        self.assertFalse(User.objects.filter(username='ayse').exists())
+
     def test_login_and_logout(self):
         User.objects.create_user(username='ayse', password='testpass123')
         response = self.client.post('/accounts/login/', {'username': 'ayse', 'password': 'testpass123'})
