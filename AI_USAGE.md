@@ -13,3 +13,4 @@ Reliance: suggestion / partial generation / major generation.
 | 2026-11-28 | Claude Code | Type and region filters with tests (#11) | major generation | _to fill in_ |
 | 2026-11-28 | Claude Code | API for accounts, crafts, stories and profiles with tests (#12) | major generation | _to fill in_ |
 | 2026-11-28 | Claude Code | API for follow, feed and filters, Swagger UI, with tests (#13) | major generation | _to fill in_ |
+| 2026-11-29 | Claude Code | Demo data command, demo texts and photo search (#17) | major generation | _to fill in_ |
