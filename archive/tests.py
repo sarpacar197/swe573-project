@@ -418,3 +418,42 @@ class ApiTests(TestCase):
         self.assertEqual(self.client.get('/api/users/ayse/').json(), {
             'username': 'ayse', 'bio': 'Weaver', 'region': '', 'followers_count': 0, 'following_count': 0,
         })
+
+    def test_filter_crafts(self):
+        Craft.objects.create(
+            title='Kütahya tile', description='x', craft_type='pottery', region='Kütahya',
+            photo='crafts/x.gif', contributor=self.ayse,
+        )
+        response = self.client.get('/api/crafts/', {'craft_type': 'pottery', 'region': 'kütahya'})
+        self.assertEqual([craft['title'] for craft in response.json()['results']], ['Kütahya tile'])
+
+    def test_follow_and_unfollow(self):
+        User.objects.create_user(username='mehmet', password='testpass123')
+        url = '/api/users/mehmet/follow/'
+        self.assertEqual(self.client.post(url, headers=self.auth).status_code, 201)
+        self.assertEqual(self.client.post(url, headers=self.auth).status_code, 200)
+        self.assertEqual(Follow.objects.count(), 1)
+        self.assertEqual(self.client.delete(url, headers=self.auth).status_code, 204)
+        self.assertEqual(Follow.objects.count(), 0)
+
+    def test_cannot_follow_yourself(self):
+        self.assertEqual(self.client.post('/api/users/ayse/follow/', headers=self.auth).status_code, 400)
+
+    def test_feed(self):
+        mehmet = User.objects.create_user(username='mehmet', password='testpass123')
+        Craft.objects.create(
+            title='Kütahya tile', description='x', craft_type='pottery', region='Kütahya',
+            photo='crafts/x.gif', contributor=mehmet,
+        )
+        self.assertEqual(self.client.get('/api/feed/', headers=self.auth).json()['count'], 0)
+        Follow.objects.create(follower=self.ayse, following=mehmet)
+        response = self.client.get('/api/feed/', headers=self.auth)
+        self.assertEqual([craft['title'] for craft in response.json()['results']], ['Kütahya tile'])
+
+    def test_follow_and_feed_need_token(self):
+        self.assertEqual(self.client.post('/api/users/ayse/follow/').status_code, 401)
+        self.assertEqual(self.client.get('/api/feed/').status_code, 401)
+
+    def test_swagger_opens(self):
+        self.assertEqual(self.client.get('/api/docs/').status_code, 200)
+        self.assertContains(self.client.get('/api/schema/'), '/api/users/{username}/follow/')
