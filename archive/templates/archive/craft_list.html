@@ -2,6 +2,12 @@
 
 {% block content %}
   <h1>{% block heading %}Crafts{% endblock %}</h1>
+  {% block filters %}
+    <form method="get">
+      {{ filter_form.as_p }}
+      <button type="submit">Filter</button>
+    </form>
+  {% endblock %}
   <ul class="crafts">
     {% for craft in craft_list %}
       <li>
@@ -12,9 +18,9 @@
         <br>{{ craft.get_craft_type_display }}, {{ craft.region }}
       </li>
     {% empty %}
-      <li>{% block empty %}No crafts yet.{% endblock %}</li>
+      <li>{% block empty %}{% if request.GET %}No crafts match your filters.{% else %}No crafts yet.{% endif %}{% endblock %}</li>
     {% endfor %}
   </ul>
-  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
-  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+  {% if page_obj.has_previous %}<a href="{% querystring page=page_obj.previous_page_number %}">Previous</a>{% endif %}
+  {% if page_obj.has_next %}<a href="{% querystring page=page_obj.next_page_number %}">Next</a>{% endif %}
 {% endblock %}

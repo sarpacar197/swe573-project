@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import Story, User
+from .models import Craft, Story, User
 
 
 # UserCreationForm uses Django's default User, so point it to our custom User
@@ -18,3 +18,8 @@ class StoryForm(forms.ModelForm):
         model = Story
         fields = ['body']
         labels = {'body': 'How is it made?'}
+
+
+class CraftFilterForm(forms.Form):
+    craft_type = forms.ChoiceField(choices=[('', 'All types')] + Craft.CraftType.choices, required=False)
+    region = forms.CharField(required=False)
