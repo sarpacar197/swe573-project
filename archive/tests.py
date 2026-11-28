@@ -219,3 +219,51 @@ class StoryPageTests(TestCase):
         response = self.client.post(self.url, {'body': 'Knot by knot'})
         self.assertRedirects(response, f'/accounts/login/?next={self.url}')
         self.assertEqual(Story.objects.count(), 0)
+
+
+class ProfileAndFollowTests(TestCase):
+    def setUp(self):
+        self.ayse = User.objects.create_user(username='ayse', password='testpass123')
+        self.mehmet = User.objects.create_user(
+            username='mehmet', email='mehmet@example.com', password='testpass123', bio='Potter',
+        )
+
+    def test_profile_shows_bio_crafts_and_stories_but_not_email(self):
+        for title, contributor in [('Kütahya tile', self.mehmet), ('Uşak carpet', self.ayse)]:
+            craft = Craft.objects.create(
+                title=title, description='x', craft_type='other', region='x',
+                photo='crafts/x.gif', contributor=contributor,
+            )
+        # The last craft is ayse's, so it can only appear as mehmet's story
+        Story.objects.create(craft=craft, author=self.mehmet, body='How it is made')
+        response = self.client.get('/users/mehmet/')
+        self.assertContains(response, 'Potter')
+        self.assertContains(response, 'Kütahya tile')
+        self.assertContains(response, 'Uşak carpet')
+        self.assertNotContains(response, 'mehmet@example.com')
+
+    def test_unknown_user_gives_404(self):
+        self.assertEqual(self.client.get('/users/nobody/').status_code, 404)
+
+    def test_follow_then_unfollow(self):
+        self.client.force_login(self.ayse)
+        response = self.client.post('/users/mehmet/follow/', follow=True)
+        self.assertContains(response, '1 followers')
+        self.assertContains(response, 'Unfollow')
+        response = self.client.post('/users/mehmet/follow/', follow=True)
+        self.assertContains(response, '0 followers')
+
+    def test_cannot_follow_yourself(self):
+        self.client.force_login(self.ayse)
+        self.client.post('/users/ayse/follow/')
+        self.assertEqual(Follow.objects.count(), 0)
+        self.assertNotContains(self.client.get('/users/ayse/'), '/users/ayse/follow/')
+
+    def test_visitor_cannot_follow(self):
+        self.assertContains(self.client.get('/users/mehmet/'), 'Log in to follow')
+        self.client.post('/users/mehmet/follow/')
+        self.assertEqual(Follow.objects.count(), 0)
+
+    def test_follow_needs_post(self):
+        self.client.force_login(self.ayse)
+        self.assertEqual(self.client.get('/users/mehmet/follow/').status_code, 405)
