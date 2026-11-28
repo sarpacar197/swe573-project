@@ -457,3 +457,21 @@ class ApiTests(TestCase):
     def test_swagger_opens(self):
         self.assertEqual(self.client.get('/api/docs/').status_code, 200)
         self.assertContains(self.client.get('/api/schema/'), '/api/users/{username}/follow/')
+
+
+class AccessibilityTests(TestCase):
+    def test_pages_have_language_heading_landmarks_and_alt_text(self):
+        ayse = User.objects.create_user(username='ayse', password='testpass123')
+        craft = Craft.objects.create(
+            title='Uşak carpet', description='x', craft_type='carpet', region='Uşak',
+            photo='crafts/x.gif', contributor=ayse,
+        )
+        self.client.force_login(ayse)
+        detail = f'/crafts/{craft.pk}/'
+        for url in ['/', detail, '/crafts/new/', '/feed/', '/users/ayse/', '/accounts/login/', '/accounts/signup/']:
+            response = self.client.get(url)
+            self.assertContains(response, '<html lang="en">')
+            for tag in ['<h1>', '<nav>', '<main>']:
+                self.assertContains(response, tag, count=1)
+        for url in ['/', detail]:
+            self.assertContains(self.client.get(url), 'alt="Uşak carpet"')
