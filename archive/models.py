@@ -1,10 +1,17 @@
 from django.contrib.auth.models import AbstractUser
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.urls import reverse
 
 
 class User(AbstractUser):
     bio = models.TextField(blank=True)
     region = models.CharField(max_length=100, blank=True)
+
+
+def validate_photo_size(photo):
+    if photo.size > 5 * 1024 * 1024:
+        raise ValidationError('Photo must be 5 MB or smaller.')
 
 
 class Craft(models.Model):
@@ -24,7 +31,7 @@ class Craft(models.Model):
     description = models.TextField()
     craft_type = models.CharField(max_length=20, choices=CraftType.choices)
     region = models.CharField(max_length=100)
-    photo = models.ImageField(upload_to='crafts/')
+    photo = models.ImageField(upload_to='crafts/', validators=[validate_photo_size])
     contributor = models.ForeignKey(User, on_delete=models.CASCADE, related_name='crafts')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -34,6 +41,9 @@ class Craft(models.Model):
 
     def __str__(self):
         return self.title
+
+    def get_absolute_url(self):
+        return reverse('craft_detail', args=[self.pk])
 
 
 class Story(models.Model):
