@@ -8,3 +8,4 @@ Reliance: suggestion / partial generation / major generation.
 | 2026-11-28 | Claude Code | Models, admin and auth pages with tests (#5, #6) | major generation | _to fill in_ |
 | 2026-11-28 | Claude Code | Craft list, detail and add form with tests (#7) | major generation | _to fill in_ |
 | 2026-11-28 | Claude Code | Making stories on the craft page with tests (#8) | major generation | _to fill in_ |
+| 2026-11-28 | Claude Code | Profile page and follow with tests (#9) | major generation | _to fill in_ |
