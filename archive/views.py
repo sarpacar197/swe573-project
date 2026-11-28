@@ -1,11 +1,13 @@
 from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import redirect_to_login
 from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, ListView
 
 from .forms import SignUpForm, StoryForm
-from .models import Craft
+from .models import Craft, Follow, User
 
 
 def signup(request):
@@ -43,3 +45,25 @@ class CraftCreateView(LoginRequiredMixin, CreateView):
     def form_valid(self, form):
         form.instance.contributor = self.request.user
         return super().form_valid(form)
+
+
+def profile(request, username):
+    profile_user = get_object_or_404(User, username=username)
+    is_following = (
+        request.user.is_authenticated
+        and profile_user.followers.filter(follower=request.user).exists()
+    )
+    return render(request, 'archive/profile.html', {
+        'profile_user': profile_user, 'is_following': is_following,
+    })
+
+
+@login_required
+@require_POST
+def toggle_follow(request, username):
+    target = get_object_or_404(User, username=username)
+    if target != request.user:
+        follow, created = Follow.objects.get_or_create(follower=request.user, following=target)
+        if not created:
+            follow.delete()
+    return redirect('profile', username)

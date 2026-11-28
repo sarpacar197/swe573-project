@@ -28,7 +28,7 @@
     <a class="home" href="{% url 'home' %}">Craft Heritage Archive</a>
     {% if user.is_authenticated %}
       <a href="{% url 'craft_create' %}">Add craft</a>
-      <span>{{ user.username }}</span>
+      <a href="{% url 'profile' user.username %}">{{ user.username }}</a>
       <form method="post" action="{% url 'logout' %}">
         {% csrf_token %}
         <button type="submit">Log out</button>
