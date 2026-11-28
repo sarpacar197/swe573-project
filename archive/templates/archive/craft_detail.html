@@ -6,4 +6,22 @@
   <p>{{ craft.get_craft_type_display }}, {{ craft.region }}</p>
   {{ craft.description|linebreaks }}
   <p>Added by {{ craft.contributor }} on {{ craft.created_at|date }}</p>
+
+  <h2>Making stories</h2>
+  {% for story in craft.stories.all %}
+    <p><strong>{{ story.author }}</strong>, {{ story.created_at|date }}</p>
+    {{ story.body|linebreaks }}
+  {% empty %}
+    <p>No stories yet.</p>
+  {% endfor %}
+
+  {% if user.is_authenticated %}
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Add story</button>
+    </form>
+  {% else %}
+    <p><a href="{% url 'login' %}?next={{ request.path }}">Log in to add a making story.</a></p>
+  {% endif %}
 {% endblock %}
