@@ -55,5 +55,14 @@ All of them are optional when running locally.
 | `DEBUG` | `1` is on, anything else is off. Use `0` in production | `1` |
 | `ALLOWED_HOSTS` | Host names, separated by commas | `localhost,127.0.0.1` |
 | `PORT` | Port inside the container | `8000` |
+| `DATABASE_URL` | Database address, for example `postgres://user:password@host/name` | SQLite file |
+| `CLOUDINARY_URL` | Cloudinary address for the photos, for example `cloudinary://key:secret@cloud` | photos are saved in `media/` |
 
 The API documentation (Swagger UI) is at `/api/docs/`.
+
+## Deploy to Render
+
+1. Create a Cloudinary account and copy the `CLOUDINARY_URL` value from its dashboard.
+2. In Render choose New > Blueprint and select this repository. Render reads `render.yaml`.
+3. Enter `CLOUDINARY_URL` when Render asks for it and start the deploy.
+4. To create an admin user, set `DATABASE_URL` on your own computer to the external address of the Render database and run `python manage.py createsuperuser`.
