@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h1>Crafts</h1>
+  <ul class="crafts">
+    {% for craft in craft_list %}
+      <li>
+        <a href="{{ craft.get_absolute_url }}">
+          <img src="{{ craft.photo.url }}" alt="{{ craft.title }}">
+          {{ craft.title }}
+        </a>
+        <br>{{ craft.get_craft_type_display }}, {{ craft.region }}
+      </li>
+    {% empty %}
+      <li>No crafts yet.</li>
+    {% endfor %}
+  </ul>
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Previous</a>{% endif %}
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Next</a>{% endif %}
+{% endblock %}
