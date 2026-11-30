@@ -8,7 +8,7 @@ Sarp Acar, SWE 573, 30.11.2026
 | Deployment | https://craft-archive.onrender.com |
 | API documentation | https://craft-archive.onrender.com/api/docs/ |
 | Pre-release | TODO: link of 0.2.0-beta (tag milestone-2) |
-| Demo video | TODO: link |
+| Demo video | https://www.youtube.com/watch?v=Hc5wfywe7sU |
 | Test account | user `demo_test`, the password is in the Moodle submission |
 
 ## 1. Project status
