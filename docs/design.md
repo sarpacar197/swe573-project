@@ -1,6 +1,6 @@
 # Design — Craft Heritage Archive
 
-This document describes the planned design. It is updated whenever the implementation changes, so it always matches the code.
+This document describes the design of the MVP (Milestone 2). Parts marked MVP = No are planned for the Final release.
 
 ## 1. Architecture
 
@@ -15,7 +15,7 @@ Browser ──HTML──> Django views + templates ─┐
 API client ─JSON─> DRF views + serializers ──┘
 ```
 
-Planned dependencies (each must be explainable):
+Dependencies:
 
 | Package | Why |
 |---|---|
@@ -25,7 +25,9 @@ Planned dependencies (each must be explainable):
 | Pillow | Required by Django's `ImageField` to validate photos. |
 | gunicorn | Production WSGI server in Docker/Render (`runserver` is not for production). |
 | psycopg | PostgreSQL driver for production. |
-| whitenoise | Serves static files (CSS, admin) in production without a separate web server. |
+| whitenoise | Serves static files (admin CSS) in production without a separate web server. |
+| dj-database-url | Turns the `DATABASE_URL` variable into Django's database settings. |
+| django-cloudinary-storage | Stores uploaded photos on Cloudinary in production. |
 
 ## 2. Data model
 
@@ -40,7 +42,7 @@ Planned dependencies (each must be explainable):
 | | description | `TextField` | |
 | | craft_type | `CharField(max_length=20, choices=CraftType.choices)` | carpet, kilim, pottery, weaving, embroidery, woodwork, metalwork, glass, basketry, other |
 | | region | `CharField(max_length=100)` | free text, e.g. "Uşak, Aegean" |
-| | photo | `ImageField(upload_to="crafts/")` | max 5 MB (validated in form/serializer) |
+| | photo | `ImageField(upload_to="crafts/")` | max 5 MB (validator on the model, so the form and the API use the same rule) |
 | | contributor | `ForeignKey(User, on_delete=CASCADE, related_name="crafts")` | set automatically to the logged-in user |
 | | created_at | `DateTimeField(auto_now_add=True)` | |
 | | updated_at | `DateTimeField(auto_now=True)` | |
@@ -146,7 +148,7 @@ Authentication: `Token <key>` header (DRF `TokenAuthentication`) or the browser 
 | POST | `/api/auth/token/` | Public | Get a token for username + password (DRF `obtain_auth_token`) | FR-04 | Yes |
 | GET | `/api/users/{username}/` | Public | Public profile with counts | FR-05 | Yes |
 | GET, PATCH | `/api/users/me/` | Token | Read / update own profile | FR-06 | No |
-| GET | `/api/crafts/` | Public | List crafts; query params `craft_type`, `region`, `search`, `page` | FR-08, FR-20–23 | Yes |
+| GET | `/api/crafts/` | Public | List crafts; query params `craft_type`, `region`, `page` (`search` is planned for Final) | FR-08, FR-20, FR-21, FR-23 | Yes |
 | POST | `/api/crafts/` | Token | Create a craft (multipart, with photo) | FR-07 | Yes |
 | GET | `/api/crafts/{id}/` | Public | Craft detail | FR-09 | Yes |
 | PATCH, DELETE | `/api/crafts/{id}/` | Token (owner) | Edit / delete own craft | FR-10 | No |
@@ -172,7 +174,7 @@ Authentication: `Token <key>` header (DRF `TokenAuthentication`) or the browser 
 | `/users/{username}/` | Profile with follow button | Public | Yes |
 | `/users/{username}/follow/` | POST only: follow / unfollow toggle | Login | Yes |
 | `/feed/` | Personal feed | Login | Yes |
-| `/accounts/signup/` | Sign-up form (`UserCreationForm`) | Public | Yes |
+| `/accounts/signup/` | Sign-up form (`UserCreationForm` with a required email) | Public | Yes |
 | `/accounts/login/`, `/accounts/logout/` | Django's built-in auth views | Public | Yes |
 | `/admin/` | Django admin for moderators | Staff | Yes |
 
@@ -184,7 +186,7 @@ Web flow (the API flow is the same, with `POST /api/crafts/{id}/stories/`, a tok
 sequenceDiagram
     actor U as Registered user
     participant B as Browser
-    participant V as Django view (craft_detail)
+    participant V as craft_detail view
     participant F as StoryForm
     participant DB as Database
 
@@ -216,5 +218,5 @@ sequenceDiagram
 
 - **Local**: `python manage.py runserver` with SQLite.
 - **Docker**: one `Dockerfile` (Python slim image → install requirements → `collectstatic` → run gunicorn).
-- **Render**: web service built from the Dockerfile plus a Render PostgreSQL database. Settings read `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS` and the database connection from environment variables.
-- **Photo storage**: open decision, see risk R1 in [elicitation.md](elicitation.md).
+- **Render**: web service built from the Dockerfile plus a Render PostgreSQL database. `render.yaml` describes both. Settings read `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `DATABASE_URL` and `CLOUDINARY_URL` from environment variables.
+- **Photo storage**: `media/` locally, Cloudinary in production (risk R1 in [elicitation.md](elicitation.md)).
