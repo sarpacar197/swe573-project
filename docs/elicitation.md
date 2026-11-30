@@ -2,7 +2,7 @@
 
 This document lists the questions asked to clarify the requirements, the answer or assumption used for each, and open risks. When an assumption changes, the SRS changelog records it.
 
-Sources: the project description given by the instructor, the milestone specifications, and my own analysis as the developer and a potential user.
+Sources: my own project idea and the milestone specifications. The answers below are my assumptions as the developer. No interviews were made.
 
 ## 1. Elicitation questions and assumptions
 
@@ -66,7 +66,7 @@ Sources: the project description given by the instructor, the milestone specific
 |---|---|---|---|
 | Q28 | Which stack? | Django, Django REST Framework, drf-spectacular (Swagger UI), Django templates, SQLite locally, PostgreSQL in production, Docker, Render. | NFR-05–NFR-07 |
 | Q29 | Is a JavaScript front-end framework needed? | **No.** Server-rendered Django templates keep the code minimal. | NFR-07 |
-| Q30 | Where are uploaded photos stored in production? | **Open — see Risk R1.** | US-NFS-11 |
+| Q30 | Where are uploaded photos stored in production? | Cloudinary, because Render deletes local files on every deploy (see R1). | US-NFS-11 |
 
 ## 2. Assumptions summary
 - A1. The archive is non-commercial; no money-related feature will ever be added.
@@ -81,8 +81,8 @@ Sources: the project description given by the instructor, the milestone specific
 ## 3. Risks and open issues
 | # | Risk | Impact | Mitigation |
 |---|---|---|---|
-| R1 | Render's free web service has an **ephemeral filesystem**: uploaded photos are lost on every redeploy. | Craft photos disappear (US-NFS-11). | Decide before deployment: (a) Render persistent disk (paid plan), or (b) external object storage via `django-storages` (one extra library). To be decided in its own issue. |
+| R1 | Render's free web service has an **ephemeral filesystem**: uploaded photos are lost on every redeploy. | Craft photos disappear (US-NFS-11). | **Solved.** The photos are stored on Cloudinary (one extra library, `django-cloudinary-storage`). Checked with a redeploy. |
 | R2 | Render's free PostgreSQL database expires after a limited period. | Data loss after the course period. | Acceptable for the course; note the expiry date in the README. |
 | R3 | Very short time until the MVP deadline (30.11.2026). | Incomplete MVP, commits concentrated near the deadline. | Keep the MVP to the stories marked MVP: Yes; commit small changes daily. |
-| R4 | `icontains` on SQLite is case-insensitive only for ASCII letters, so "kütahya" may not match "Kütahya" locally. | Search behaves differently locally and in production. | Production uses PostgreSQL, where it works; document it and test on PostgreSQL (US-SEA-09). |
+| R4 | `icontains` on SQLite ignores case only for ASCII letters, so "çanakkale" does not find "Çanakkale" locally. On PostgreSQL this works, but "istanbul" does not find "İstanbul", because the capital of i becomes I and not İ. | Regions with İ are found only when typed with the same letters. | Open. Tested on PostgreSQL, known limitation of the MVP (NFR-12, US-SEA-09). |
 | R5 | Users may upload photos they do not own. | Copyright problems. | About page rule, rights checkbox (US-CRA-16), moderator deletion. |
