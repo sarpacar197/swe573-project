@@ -39,6 +39,16 @@ python manage.py runserver
 
 On Linux and macOS the second line is `source .venv/bin/activate`.
 
+## Demo data
+
+Set `DEMO_PASSWORD` to a password of your choice and run:
+
+```
+python manage.py seed_demo
+```
+
+It adds the users `demo_ayse`, `demo_mehmet` and `demo_test` with a few crafts, stories and follows. The photos in `demo_photos/` are from Wikimedia Commons, their authors and licences are in `seed_demo.py`.
+
 ## Run the tests
 
 ```
