@@ -4,7 +4,7 @@ Reliance: suggestion / partial generation / major generation.
 
 | Date | Tool | Task | Reliance | Validation |
 |---|---|---|---|---|
-| 2026-11-27 | Claude Code | Draft requirements and design docs (`docs/`), issue list and wiki pages | major generation | _to fill in_ |
+| 2026-11-27 | Claude Code | Draft requirements and design docs (`docs/`), issue list and wiki pages | major generation | Read the documents |
 | 2026-11-28 | Claude Code | Models, admin and auth pages with tests (#5, #6) | major generation | Read the code and tried it |
 | 2026-11-28 | Claude Code | Craft list, detail and add form with tests (#7) | major generation | Read the code and tried it |
 | 2026-11-28 | Claude Code | Making stories on the craft page with tests (#8) | major generation | Read the code and tried it |
