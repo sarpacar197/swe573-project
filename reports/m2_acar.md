@@ -1,35 +1,26 @@
-# Milestone 2 report: Craft Heritage Archive
+# Milestone 2: Craft Heritage Archive
 
 Sarp Acar, SWE 573
 
-| | |
-|---|---|
-| Repository | https://github.com/sarpacar197/swe573-project |
-| Site | https://craft-archive.onrender.com |
-| API docs | https://craft-archive.onrender.com/api/docs/ |
-| Pre-release | TODO: link of 0.2.0-beta (tag milestone-2) |
-| Video | https://www.youtube.com/watch?v=Hc5wfywe7sU |
-| Test account | `demo_test`, password is on Moodle |
+- Repo: https://github.com/sarpacar197/swe573-project
+- Site: https://craft-archive.onrender.com
+- API docs: https://craft-archive.onrender.com/api/docs/
+- Pre-release: TODO: link of 0.2.0-beta (tag milestone-2)
+- Video: https://www.youtube.com/watch?v=Hc5wfywe7sU
+- Test account: `demo_test`, password is on Moodle
+- Docs: [SRS](https://github.com/sarpacar197/swe573-project/blob/main/docs/SRS.md), [design](https://github.com/sarpacar197/swe573-project/blob/main/docs/design.md), [elicitation](https://github.com/sarpacar197/swe573-project/blob/main/docs/elicitation.md), [install](https://github.com/sarpacar197/swe573-project/blob/main/README.md), [AI usage](https://github.com/sarpacar197/swe573-project/blob/main/AI_USAGE.md)
 
-Documents: [SRS](https://github.com/sarpacar197/swe573-project/blob/main/docs/SRS.md), [design](https://github.com/sarpacar197/swe573-project/blob/main/docs/design.md), [elicitation](https://github.com/sarpacar197/swe573-project/blob/main/docs/elicitation.md), [install steps](https://github.com/sarpacar197/swe573-project/blob/main/README.md), [AI usage](https://github.com/sarpacar197/swe573-project/blob/main/AI_USAGE.md)
+## Where it is now
 
-## Status
+The main flow works: sign up, add a craft with a photo, write how it's made, follow people, see the feed, filter. There is an API too.
 
-You can sign up, add a craft with a photo, write how a craft is made, follow people, see your feed and filter crafts. There is also an API with Swagger. It runs on Render with PostgreSQL, photos are on Cloudinary.
+Not working well yet: "istanbul" doesn't find "İstanbul", the free server is slow on the first visit, the free database expires after some time, no CI.
 
-Editing and deleting, keyword search, follower lists, password change and reporting are left for the final.
-
-Known problems:
-- "istanbul" does not find "İstanbul"
-- the free Render server sleeps, the first page can be slow
-- the free database expires after some time
-- no CI yet, I run the tests by hand
-
-Milestone 1: I only gave general information about the progress, there was no specific presentation and there is no SRS from then. The first SRS version is 0.1 from 27.11.
+At Milestone 1 I only talked about the general progress. There was no SRS yet, so the changelog starts from version 0.1 (27.11).
 
 ## Requirements
 
-Completed means documented, tested and deployed. 20 completed, 12 partial, 8 not started.
+20 completed (documented, tested, deployed), 12 partial, 8 not started.
 
 | ID | Requirement | Status | Code | Test | Live |
 |---|---|---|---|---|---|
@@ -66,18 +57,15 @@ Completed means documented, tested and deployed. 20 completed, 12 partial, 8 not
 | NFR-12 | Turkish characters | partial, İ problem in search | [views.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/views.py) | [FilterTests](https://github.com/sarpacar197/swe573-project/blob/main/archive/tests.py) | [/](https://craft-archive.onrender.com/) |
 | NFR-13 | Up during the demo | partial, demo is on 01.12 |  |  | [/](https://craft-archive.onrender.com/) |
 
-Not started: FR-03 Change password, FR-06 Edit own profile, FR-10 Edit / delete own craft, FR-14 One story per user, edit / delete, FR-17 Followers / following lists, FR-22 Keyword search, FR-25 Report content, NFR-11 Content rights checkbox. There was not enough time, so I did the main flow first.
+Not started: FR-03 Change password, FR-06 Edit own profile, FR-10 Edit / delete own craft, FR-14 One story per user, edit / delete, FR-17 Followers / following lists, FR-22 Keyword search, FR-25 Report content, NFR-11 Content rights checkbox. I didn't have time, they are for the final.
 
 ## Design changes
 
-- Photos moved to Cloudinary, Render deletes local files on every deploy
-- The photo size check is in the model, so the form and the API share it
-- `craft_detail` is one function because the page also takes the story form
-- The page and the API use the same `filter_crafts` function
+Photos went to Cloudinary because Render deletes files on every deploy. The photo size check moved to the model, and the page and the API share one filter function.
 
 ## API examples
 
-From a local server with the demo data.
+Local server, demo data.
 
 **List crafts with filters**
 
@@ -94,7 +82,7 @@ curl "http://localhost:8000/api/crafts/?craft_type=pottery&region=avanos"
     {
       "id": 9,
       "title": "Avanos pottery",
-      "description": "Plates and vases in a pottery workshop in Avanos, Cappadocia.\n\nPhoto: Alexey Komarov, CC BY-SA 4.0, Wikimedia Commons",
+      "description": "...",
       "craft_type": "pottery",
       "region": "Avanos, Nevşehir",
       "photo": "http://localhost:8000/media/crafts/avanos.jpg",
@@ -135,59 +123,29 @@ HTTP/1.1 201 Created
 
 ## Tests
 
-58 tests, all pass: [output](https://github.com/sarpacar197/swe573-project/blob/main/reports/test_results.txt). Run with `python manage.py test -v 2`.
-
-- Automated: models, pages, forms, photo rules, follow, feed, filters, API, accessibility
-- By hand: the live site, photo upload, data after a redeploy, tests on PostgreSQL in Docker (57 tests then)
-- User test: I only tried it myself, nobody else has tested it yet
-- Not tested: deleting in the admin, a wrong craft type, a screen reader, many users at once
-
-## Next
-
-Edit and delete (#19, #20), search (#21), profile (#22), follower lists (#23), password (#24), CI (#25), final report (#27). The reflection comes with the Milestone Review on 05.12.
+58 tests, all pass ([output](https://github.com/sarpacar197/swe573-project/blob/main/reports/test_results.txt)), run with `python manage.py test -v 2`. I also tried the live site by hand, and the tests on PostgreSQL in Docker. I'm the only one who tested it as a user. Not tested: deleting in the admin, a wrong craft type, screen readers, many users.
 
 ## AI usage
 
-Most of the implementation was done by AI (Claude Code), also the tests, the docs, the issue and PR texts and the draft of this report. I chose the architecture and the tech stack, read the code and tried the site. The bigger tasks are in [AI_USAGE.md](https://github.com/sarpacar197/swe573-project/blob/main/AI_USAGE.md).
+Claude Code did most of the implementation, and also the tests, docs, issue and PR texts and the draft of this report. I chose the architecture and the tech stack, read the code and tried the site. See [AI_USAGE.md](https://github.com/sarpacar197/swe573-project/blob/main/AI_USAGE.md).
 
-## Individual contributions
+## My part
 
-**Member:** Sarp Acar, individual project
+**Sarp Acar**, individual project. I picked the architecture and the stack, read the code, set up Render and Cloudinary, loaded the demo data, merged the PRs and made the video.
 
-**Main contributions:** I chose the architecture and the tech stack, read the code, set up Render and Cloudinary, loaded the demo data, merged the pull requests and recorded the video.
+API: `POST /api/crafts/{id}/stories/` adds a making story, the author comes from the token.
 
-**API:** `POST /api/crafts/{id}/stories/` adds a making story. The author comes from the token, the craft from the address. Example above.
+Issues: #4 to #17 code, [#3](https://github.com/sarpacar197/swe573-project/issues/3) and [#18](https://github.com/sarpacar197/swe573-project/issues/18) docs. PRs: [#28](https://github.com/sarpacar197/swe573-project/pull/28), [#29](https://github.com/sarpacar197/swe573-project/pull/29), [#30](https://github.com/sarpacar197/swe573-project/pull/30), [#31](https://github.com/sarpacar197/swe573-project/pull/31), [#32](https://github.com/sarpacar197/swe573-project/pull/32), [#33](https://github.com/sarpacar197/swe573-project/pull/33), [#34](https://github.com/sarpacar197/swe573-project/pull/34), [#35](https://github.com/sarpacar197/swe573-project/pull/35), [#36](https://github.com/sarpacar197/swe573-project/pull/36), [#37](https://github.com/sarpacar197/swe573-project/pull/37), [#38](https://github.com/sarpacar197/swe573-project/pull/38), [#39](https://github.com/sarpacar197/swe573-project/pull/39), [#40](https://github.com/sarpacar197/swe573-project/pull/40), [#41](https://github.com/sarpacar197/swe573-project/pull/41), [#42](https://github.com/sarpacar197/swe573-project/pull/42), [#43](https://github.com/sarpacar197/swe573-project/pull/43). No conflicts, no reviews on GitHub. Commits are from 27 to 30 November.
 
-**Issues:** #4 to #17 are code, [#3](https://github.com/sarpacar197/swe573-project/issues/3) and [#18](https://github.com/sarpacar197/swe573-project/issues/18) are documents.
+## Next
 
-**Pull requests:** no conflicts. They were merged without a review on GitHub. The commits are from 27 to 30 November.
-
-| PR | Issue | Content |
-|---|---|---|
-| [#28](https://github.com/sarpacar197/swe573-project/pull/28) | [#3](https://github.com/sarpacar197/swe573-project/issues/3) | SRS, elicitation, design |
-| [#29](https://github.com/sarpacar197/swe573-project/pull/29) | [#4](https://github.com/sarpacar197/swe573-project/issues/4) | Django project, custom User |
-| [#30](https://github.com/sarpacar197/swe573-project/pull/30) | [#5](https://github.com/sarpacar197/swe573-project/issues/5) | Models and admin |
-| [#31](https://github.com/sarpacar197/swe573-project/pull/31) | [#6](https://github.com/sarpacar197/swe573-project/issues/6) | Sign up, login, logout |
-| [#32](https://github.com/sarpacar197/swe573-project/pull/32) | [#7](https://github.com/sarpacar197/swe573-project/issues/7) | Craft list, detail, add form |
-| [#33](https://github.com/sarpacar197/swe573-project/pull/33) | [#8](https://github.com/sarpacar197/swe573-project/issues/8) | Making stories |
-| [#34](https://github.com/sarpacar197/swe573-project/pull/34) | [#9](https://github.com/sarpacar197/swe573-project/issues/9) | Profiles and follow |
-| [#35](https://github.com/sarpacar197/swe573-project/pull/35) | [#10](https://github.com/sarpacar197/swe573-project/issues/10) | Feed |
-| [#36](https://github.com/sarpacar197/swe573-project/pull/36) | [#11](https://github.com/sarpacar197/swe573-project/issues/11) | Filters |
-| [#37](https://github.com/sarpacar197/swe573-project/pull/37) | [#12](https://github.com/sarpacar197/swe573-project/issues/12) | API part 1 |
-| [#38](https://github.com/sarpacar197/swe573-project/pull/38) | [#13](https://github.com/sarpacar197/swe573-project/issues/13) | API part 2 and Swagger |
-| [#39](https://github.com/sarpacar197/swe573-project/pull/39) | [#14](https://github.com/sarpacar197/swe573-project/issues/14) | Accessibility |
-| [#40](https://github.com/sarpacar197/swe573-project/pull/40) | [#15](https://github.com/sarpacar197/swe573-project/issues/15) | Docker and README |
-| [#41](https://github.com/sarpacar197/swe573-project/pull/41) | [#16](https://github.com/sarpacar197/swe573-project/issues/16) | Render, PostgreSQL, Cloudinary |
-| [#42](https://github.com/sarpacar197/swe573-project/pull/42) | [#17](https://github.com/sarpacar197/swe573-project/issues/17) | Demo data |
-| [#43](https://github.com/sarpacar197/swe573-project/pull/43) | [#18](https://github.com/sarpacar197/swe573-project/issues/18) | Document updates |
+Edit/delete, search, profile editing, follower lists, password change, CI (issues #19 to #25). Reflection comes with the Milestone Review.
 
 ## References
 
-Demo photos from Wikimedia Commons:
 - [Wool Carpet (Medallion Kind)](https://commons.wikimedia.org/wiki/File:Wool_Carpet_(Medallion_Kind).jpg), public domain
 - [Eastern Anatolian kilim, Yaşar Museum](https://commons.wikimedia.org/wiki/File:Eastern_Anatolian_kilim,_20th_century,_Ya%C5%9Far_Museum.jpg), Koray, CC BY-SA 4.0
 - [Kütahya City Museum 9118](https://commons.wikimedia.org/wiki/File:K%C3%BCtahya_City_Museum_9118.jpg), Dosseman, CC BY-SA 4.0
 - [Iznik Tile, 1560](https://commons.wikimedia.org/wiki/File:Unknown,_Turkey,_1560_-_Iznik_Tile_-_Google_Art_Project.jpg), public domain
 - [Pottery workshop in Avanos](https://commons.wikimedia.org/wiki/File:In_a_pottery_workshop_in_Avanos,_Cappadocia,_Turkey,_May,_2015-1.jpg), Alexey Komarov, CC BY-SA 4.0
-
-Libraries: [requirements.txt](https://github.com/sarpacar197/swe573-project/blob/main/requirements.txt)
+- Libraries: [requirements.txt](https://github.com/sarpacar197/swe573-project/blob/main/requirements.txt)
