@@ -23,7 +23,7 @@ Sarp Acar, SWE 573, 30.11.2026
 - The free Render database expires after a limited time.
 - The tests run only by hand, there is no CI yet (issue [#25](https://github.com/sarpacar197/swe573-project/issues/25)).
 
-**Changes since Milestone 1:** there is no Milestone 1 document in the repository. The first version of the SRS is 0.1 from 27.11.2026. TODO: what was presented at Milestone 1.
+**Changes since Milestone 1:** there is no Milestone 1 document in the repository. The first version of the SRS is 0.1 from 27.11.2026. At Milestone 1 only general information about the progress was given, there was no specific presentation.
 
 ## 2. Documents
 
@@ -47,13 +47,13 @@ Completed means documented, tested and deployed. 20 completed, 12 partial, 8 not
 | FR-06 | Edit own profile | not started |  |  |  |
 | FR-07 | Add a craft | completed | [views.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/views.py), [api.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/api.py) | [CraftPageTests](https://github.com/sarpacar197/swe573-project/blob/main/archive/tests.py), [ApiTests](https://github.com/sarpacar197/swe573-project/blob/main/archive/tests.py) | [/crafts/new/](https://craft-archive.onrender.com/crafts/new/) |
 | FR-08 | Craft list | completed | [views.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/views.py) | [CraftPageTests](https://github.com/sarpacar197/swe573-project/blob/main/archive/tests.py) | [/](https://craft-archive.onrender.com/) |
-| FR-09 | Craft detail | completed | [views.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/views.py) | [CraftPageTests](https://github.com/sarpacar197/swe573-project/blob/main/archive/tests.py) | [/crafts/1/](https://craft-archive.onrender.com/crafts/1/) |
+| FR-09 | Craft detail | completed | [views.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/views.py) | [CraftPageTests](https://github.com/sarpacar197/swe573-project/blob/main/archive/tests.py) | [/crafts/2/](https://craft-archive.onrender.com/crafts/2/) |
 | FR-10 | Edit / delete own craft | not started |  |  |  |
 | FR-11 | Predefined craft types | partial: works, no automated test for a wrong type | [models.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/models.py) |  | [/crafts/new/](https://craft-archive.onrender.com/crafts/new/) |
 | FR-12 | Images only, max 5 MB | completed | [models.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/models.py) | [CraftPageTests](https://github.com/sarpacar197/swe573-project/blob/main/archive/tests.py) | [/crafts/new/](https://craft-archive.onrender.com/crafts/new/) |
-| FR-13 | Add a making story | completed | [views.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/views.py), [api.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/api.py) | [StoryPageTests](https://github.com/sarpacar197/swe573-project/blob/main/archive/tests.py) | [/crafts/1/](https://craft-archive.onrender.com/crafts/1/) |
+| FR-13 | Add a making story | completed | [views.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/views.py), [api.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/api.py) | [StoryPageTests](https://github.com/sarpacar197/swe573-project/blob/main/archive/tests.py) | [/crafts/2/](https://craft-archive.onrender.com/crafts/2/) |
 | FR-14 | One story per user, edit / delete | not started |  |  |  |
-| FR-15 | Stories oldest first | completed | [models.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/models.py) | [CraftAndStoryTests](https://github.com/sarpacar197/swe573-project/blob/main/archive/tests.py) | [/crafts/1/](https://craft-archive.onrender.com/crafts/1/) |
+| FR-15 | Stories oldest first | completed | [models.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/models.py) | [CraftAndStoryTests](https://github.com/sarpacar197/swe573-project/blob/main/archive/tests.py) | [/crafts/2/](https://craft-archive.onrender.com/crafts/2/) |
 | FR-16 | Follow / unfollow | completed | [views.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/views.py), [api.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/api.py) | [FollowModelTests](https://github.com/sarpacar197/swe573-project/blob/main/archive/tests.py), [ProfileAndFollowTests](https://github.com/sarpacar197/swe573-project/blob/main/archive/tests.py) | [/users/demo_ayse/](https://craft-archive.onrender.com/users/demo_ayse/) |
 | FR-17 | Followers / following lists | not started |  |  |  |
 | FR-18 | Feed | completed | [views.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/views.py), [api.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/api.py) | [FeedTests](https://github.com/sarpacar197/swe573-project/blob/main/archive/tests.py) | [/feed/](https://craft-archive.onrender.com/feed/) |
@@ -66,7 +66,7 @@ Completed means documented, tested and deployed. 20 completed, 12 partial, 8 not
 | FR-25 | Report content | not started |  |  |  |
 | FR-26 | REST API with Swagger | partial: the MVP features are there, the features that are not started have no endpoints | [api.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/api.py) | [ApiTests](https://github.com/sarpacar197/swe573-project/blob/main/archive/tests.py) | [/api/docs/](https://craft-archive.onrender.com/api/docs/) |
 | FR-27 | No sale features | partial: checked by hand, no automated test | [models.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/models.py) |  | [/api/docs/](https://craft-archive.onrender.com/api/docs/) |
-| NFR-01 | Usability | partial: waits for the user test |  |  | [/](https://craft-archive.onrender.com/) |
+| NFR-01 | Usability | partial: tried only by the developer, no test with another person |  |  | [/](https://craft-archive.onrender.com/) |
 | NFR-02 | Accessibility | completed, not tried with a screen reader | [base.html](https://github.com/sarpacar197/swe573-project/blob/main/archive/templates/base.html) | [AccessibilityTests](https://github.com/sarpacar197/swe573-project/blob/main/archive/tests.py) | [/](https://craft-archive.onrender.com/) |
 | NFR-03 | Security | completed for the MVP features | [settings.py](https://github.com/sarpacar197/swe573-project/blob/main/config/settings.py) | [AuthPageTests](https://github.com/sarpacar197/swe573-project/blob/main/archive/tests.py), [ApiTests](https://github.com/sarpacar197/swe573-project/blob/main/archive/tests.py) | [/](https://craft-archive.onrender.com/) |
 | NFR-04 | Performance | partial: measured by hand, under 0.05 s locally with 1,000 crafts, no automated test | [views.py](https://github.com/sarpacar197/swe573-project/blob/main/archive/views.py) |  | [/](https://craft-archive.onrender.com/) |
@@ -159,13 +159,13 @@ HTTP/1.1 201 Created
 | API | register, token, crafts, stories, profile, follow, feed, filters, 401 without token, Swagger | `python manage.py test` |
 | Deployment | pages over HTTPS, DEBUG off, photo on Cloudinary, data after a redeploy | by hand |
 | PostgreSQL | all 57 tests at that time, on PostgreSQL 17 in Docker | by hand |
-| User test | core workflow without help | TODO |
+| User test | core workflow on the live site | tried by me only |
 
 58 tests, all pass. [Verbose output](https://github.com/sarpacar197/swe573-project/blob/main/reports/test_results.txt).
 
 **Not tested:** deleting content in the admin, a wrong craft type, a real screen reader, many users at the same time. Test coverage was not measured.
 
-**User test:** TODO: who (no names needed), what they tried, where they got stuck, what changed after it.
+**User test:** I tried the site myself. A test with another person has not been done yet, so NFR-01 is partial.
 
 ## 7. Deployment
 
@@ -177,11 +177,11 @@ Edit and delete own content (#19, #20), keyword search (#21), profile editing (#
 
 ## 9. Reflection
 
-TODO: what the build taught me that the plan did not anticipate.
+Part of the Milestone Review, which is submitted after the presentation (05.12.2026).
 
 ## 10. AI usage summary
 
-TODO: summary of [AI_USAGE.md](https://github.com/sarpacar197/swe573-project/blob/main/AI_USAGE.md).
+Most of the implementation was done by AI (Claude Code). I chose the general architecture and the tech stack, read the code and tried the site myself. The larger tasks are listed in [AI_USAGE.md](https://github.com/sarpacar197/swe573-project/blob/main/AI_USAGE.md).
 
 ## 11. Individual contributions
 
@@ -189,15 +189,15 @@ TODO: summary of [AI_USAGE.md](https://github.com/sarpacar197/swe573-project/blo
 
 **Responsibilities:** individual project.
 
-**Main contributions:** TODO
+**Main contributions:** I chose the general architecture and the tech stack and read the code. I set up the Render and Cloudinary accounts and the deployment, loaded the demo data, merged the pull requests and recorded the demo video. Most of the implementation was done by AI, see section 10.
 
-**API contribution:** `POST /api/crafts/{id}/stories/`, example in section 5. It adds a making story to a craft. The author is the owner of the token and the craft comes from the address. TODO: check or add.
+**API contribution:** `POST /api/crafts/{id}/stories/`, example in section 5. It adds a making story to a craft. The author is the owner of the token and the craft comes from the address.
 
 **Code-related issues:** #4 to #17, see the table.
 
 **Non-code issues:** [#3](https://github.com/sarpacar197/swe573-project/issues/3) requirements and design, [#18](https://github.com/sarpacar197/swe573-project/issues/18) this report.
 
-**Pull requests:** pull requests #28 to #42 were merged without a review on GitHub. There were no merge conflicts.
+**Pull requests:** pull requests #28 to #43 were merged without a review on GitHub. There were no merge conflicts.
 
 | PR | Issue | Content |
 |---|---|---|
@@ -218,7 +218,7 @@ TODO: summary of [AI_USAGE.md](https://github.com/sarpacar197/swe573-project/blo
 | [#42](https://github.com/sarpacar197/swe573-project/pull/42) | [#17](https://github.com/sarpacar197/swe573-project/issues/17) | Demo data |
 | [#43](https://github.com/sarpacar197/swe573-project/pull/43) | [#18](https://github.com/sarpacar197/swe573-project/issues/18) | Document updates |
 
-**Additional information:** the commits for this milestone are from 27 to 30 November. TODO: anything else.
+**Additional information:** the commits for this milestone are from 27 to 30 November.
 
 ## 12. References
 
