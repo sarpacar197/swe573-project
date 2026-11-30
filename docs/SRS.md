@@ -3,8 +3,9 @@
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-11-27 | Initial version: purpose, scope, requirements, user stories, MVP scope. |
+| 0.2 | 2026-11-30 | US-PRO-03: the counts are separated with a comma, to match the page. Known limitation written next to NFR-12 after testing on PostgreSQL. Dates and scope are unchanged. |
 
-> A changelog against Milestone 1 is required at the MVP milestone. Each later change to this document gets a row in the table above with the reason for the change.
+> There is no Milestone 1 version of this document in the repository. Version 0.1 is the baseline for the changes above.
 
 ---
 
@@ -115,7 +116,7 @@ The goal is to **preserve knowledge**, not to trade. The system has **no selling
 | NFR-09 | Privacy | Email addresses are never shown publicly; only data needed for the features is stored. | Yes |
 | NFR-10 | Documentation | Swagger UI lists every API endpoint; the README has installation, Docker and environment-variable instructions. | Yes |
 | NFR-11 | Content rights | When adding a photo the user confirms they have the right to share it. | No |
-| NFR-12 | Internationalisation | Turkish characters (ç, ğ, ı, İ, ö, ş, ü) are stored, displayed and searched correctly (UTF-8). | Yes |
+| NFR-12 | Internationalisation | Turkish characters (ç, ğ, ı, İ, ö, ş, ü) are stored, displayed and searched correctly (UTF-8). Known limitation in the MVP: "istanbul" does not find "İstanbul". | Yes |
 | NFR-13 | Availability | The deployment is up during the demos on 01.12.2026 and 08.12.2026. | Yes |
 
 ## 7. User stories
@@ -185,7 +186,7 @@ As a visitor, I want to open a contributor's profile from a craft page so that I
 
 **US-PRO-03** — Must — MVP: Yes — FR-05, FR-17
 As a visitor, I want to see follower and following counts on a profile so that I can see how active a user is.
-- Given a user has 3 followers and follows 2 users, when I open their profile, then I see "3 followers · 2 following".
+- Given a user has 3 followers and follows 2 users, when I open their profile, then I see "3 followers, 2 following".
 
 **US-PRO-04** — Should — MVP: Yes — FR-05
 As a visitor, I want to see the making stories a user has written on their profile so that I can find their knowledge.
