@@ -1,0 +1,100 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Found 58 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: drf_spectacular, messages, rest_framework, staticfiles
+  Apply all migrations: admin, archive, auth, authtoken, contenttypes, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying archive.0001_initial... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying archive.0002_craft_story_follow... OK
+  Applying archive.0003_alter_craft_photo... OK
+  Applying authtoken.0001_initial... OK
+  Applying authtoken.0002_auto_20160226_1747... OK
+  Applying authtoken.0003_tokenproxy... OK
+  Applying authtoken.0004_alter_tokenproxy_options... OK
+  Applying sessions.0001_initial...test_pages_have_language_heading_landmarks_and_alt_text (archive.tests.AccessibilityTests.test_pages_have_language_heading_landmarks_and_alt_text) ... ok
+test_admin_pages_open_for_staff (archive.tests.AdminTests.test_admin_pages_open_for_staff) ... ok
+test_add_and_list_stories (archive.tests.ApiTests.test_add_and_list_stories) ... ok
+test_cannot_follow_yourself (archive.tests.ApiTests.test_cannot_follow_yourself) ... ok
+test_create_craft (archive.tests.ApiTests.test_create_craft) ... ok
+test_create_craft_rejects_big_photo (archive.tests.ApiTests.test_create_craft_rejects_big_photo) ... ok
+test_feed (archive.tests.ApiTests.test_feed) ... ok
+test_filter_crafts (archive.tests.ApiTests.test_filter_crafts) ... ok
+test_follow_and_feed_need_token (archive.tests.ApiTests.test_follow_and_feed_need_token) ... ok
+test_follow_and_unfollow (archive.tests.ApiTests.test_follow_and_unfollow) ... ok
+test_list_and_get_crafts (archive.tests.ApiTests.test_list_and_get_crafts) ... ok
+test_profile (archive.tests.ApiTests.test_profile) ... ok
+test_register (archive.tests.ApiTests.test_register) ... ok
+test_register_rejects_bad_data (archive.tests.ApiTests.test_register_rejects_bad_data) ... ok
+test_swagger_opens (archive.tests.ApiTests.test_swagger_opens) ... ok
+test_token (archive.tests.ApiTests.test_token) ... ok
+test_writes_need_token (archive.tests.ApiTests.test_writes_need_token) ... ok
+test_login_and_logout (archive.tests.AuthPageTests.test_login_and_logout) ... ok
+test_login_with_wrong_password_fails (archive.tests.AuthPageTests.test_login_with_wrong_password_fails) ... ok
+test_signup_creates_user_and_logs_in (archive.tests.AuthPageTests.test_signup_creates_user_and_logs_in) ... ok
+test_signup_rejects_taken_username (archive.tests.AuthPageTests.test_signup_rejects_taken_username) ... ok
+test_signup_requires_email (archive.tests.AuthPageTests.test_signup_requires_email) ... ok
+test_crafts_are_listed_newest_first (archive.tests.CraftAndStoryTests.test_crafts_are_listed_newest_first) ... ok
+test_deleting_a_craft_deletes_its_stories (archive.tests.CraftAndStoryTests.test_deleting_a_craft_deletes_its_stories) ... ok
+test_stories_are_listed_oldest_first (archive.tests.CraftAndStoryTests.test_stories_are_listed_oldest_first) ... ok
+test_add_craft_needs_login (archive.tests.CraftPageTests.test_add_craft_needs_login) ... ok
+test_add_craft_sets_contributor (archive.tests.CraftPageTests.test_add_craft_sets_contributor) ... ok
+test_detail_page_shows_craft (archive.tests.CraftPageTests.test_detail_page_shows_craft) ... ok
+test_empty_title_is_rejected (archive.tests.CraftPageTests.test_empty_title_is_rejected) ... ok
+test_list_shows_12_crafts_per_page (archive.tests.CraftPageTests.test_list_shows_12_crafts_per_page) ... ok
+test_photo_must_be_an_image (archive.tests.CraftPageTests.test_photo_must_be_an_image) ... ok
+test_photo_over_5_mb_is_rejected (archive.tests.CraftPageTests.test_photo_over_5_mb_is_rejected) ... ok
+test_unknown_craft_gives_404 (archive.tests.CraftPageTests.test_unknown_craft_gives_404) ... ok
+test_empty_feed_message (archive.tests.FeedTests.test_empty_feed_message) ... ok
+test_feed_is_newest_first_and_paginated (archive.tests.FeedTests.test_feed_is_newest_first_and_paginated) ... ok
+test_feed_needs_login (archive.tests.FeedTests.test_feed_needs_login) ... ok
+test_feed_shows_only_followed_users (archive.tests.FeedTests.test_feed_shows_only_followed_users) ... ok
+test_filter_by_part_of_region_ignoring_case (archive.tests.FilterTests.test_filter_by_part_of_region_ignoring_case) ... ok
+test_filter_by_type (archive.tests.FilterTests.test_filter_by_type) ... ok
+test_filter_stays_in_next_page_link (archive.tests.FilterTests.test_filter_stays_in_next_page_link) ... ok
+test_filters_combined (archive.tests.FilterTests.test_filters_combined) ... ok
+test_no_match_message (archive.tests.FilterTests.test_no_match_message) ... ok
+test_cannot_follow_same_user_twice (archive.tests.FollowModelTests.test_cannot_follow_same_user_twice) ... ok
+test_cannot_follow_yourself (archive.tests.FollowModelTests.test_cannot_follow_yourself) ... ok
+test_follow_creates_follower_and_following (archive.tests.FollowModelTests.test_follow_creates_follower_and_following) ... ok
+test_cannot_follow_yourself (archive.tests.ProfileAndFollowTests.test_cannot_follow_yourself) ... ok
+test_follow_needs_post (archive.tests.ProfileAndFollowTests.test_follow_needs_post) ... ok
+test_follow_then_unfollow (archive.tests.ProfileAndFollowTests.test_follow_then_unfollow) ... ok
+test_profile_shows_bio_crafts_and_stories_but_not_email (archive.tests.ProfileAndFollowTests.test_profile_shows_bio_crafts_and_stories_but_not_email) ... ok
+test_unknown_user_gives_404 (archive.tests.ProfileAndFollowTests.test_unknown_user_gives_404) ... ok
+test_visitor_cannot_follow (archive.tests.ProfileAndFollowTests.test_visitor_cannot_follow) ... ok
+test_demo_user_can_log_in_and_has_a_feed (archive.tests.SeedDemoTests.test_demo_user_can_log_in_and_has_a_feed) ... ok
+test_empty_story_is_rejected (archive.tests.StoryPageTests.test_empty_story_is_rejected) ... ok
+test_logged_in_user_adds_story (archive.tests.StoryPageTests.test_logged_in_user_adds_story) ... ok
+test_visitor_cannot_post_story (archive.tests.StoryPageTests.test_visitor_cannot_post_story) ... ok
+test_visitor_sees_login_link_instead_of_form (archive.tests.StoryPageTests.test_visitor_sees_login_link_instead_of_form) ... ok
+test_create_user_with_bio_and_region (archive.tests.UserModelTests.test_create_user_with_bio_and_region) ... ok
+test_custom_user_is_used (archive.tests.UserModelTests.test_custom_user_is_used) ... ok
+
+----------------------------------------------------------------------
+Ran 58 tests in 70.104s
+
+OK
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+ OK
+System check identified no issues (0 silenced).
+Demo data added.
