@@ -5,7 +5,7 @@ Sarp Acar, SWE 573
 - Repo: https://github.com/sarpacar197/swe573-project
 - Site: https://craft-archive.onrender.com
 - API docs: https://craft-archive.onrender.com/api/docs/
-- Pre-release: TODO: link of 0.2.0-beta (tag milestone-2)
+- Pre-release: https://github.com/sarpacar197/swe573-project/releases/tag/milestone-2 (0.2.0-beta)
 - Video: https://www.youtube.com/watch?v=Hc5wfywe7sU
 - Test account: `demo_test`, password is on Moodle
 - Docs: [SRS](https://github.com/sarpacar197/swe573-project/blob/main/docs/SRS.md), [design](https://github.com/sarpacar197/swe573-project/blob/main/docs/design.md), [elicitation](https://github.com/sarpacar197/swe573-project/blob/main/docs/elicitation.md), [install](https://github.com/sarpacar197/swe573-project/blob/main/README.md), [AI usage](https://github.com/sarpacar197/swe573-project/blob/main/AI_USAGE.md)
