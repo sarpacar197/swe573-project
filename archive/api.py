@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, extend_schema
 from rest_framework import generics
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import SAFE_METHODS, AllowAny, BasePermission, IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -36,9 +36,16 @@ class CraftListView(generics.ListCreateAPIView):
         serializer.save(contributor=self.request.user)
 
 
-class CraftDetailView(generics.RetrieveAPIView):
+class IsContributorOrReadOnly(BasePermission):
+    # Anyone can read, only the contributor can change or delete
+    def has_object_permission(self, request, view, obj):
+        return request.method in SAFE_METHODS or obj.contributor == request.user
+
+
+class CraftDetailView(generics.RetrieveUpdateDestroyAPIView):
     queryset = Craft.objects.all()
     serializer_class = CraftSerializer
+    permission_classes = [IsAuthenticatedOrReadOnly, IsContributorOrReadOnly]
 
 
 class StoryListView(generics.ListCreateAPIView):

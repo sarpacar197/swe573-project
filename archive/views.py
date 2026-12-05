@@ -3,8 +3,9 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import redirect_to_login
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse_lazy
 from django.views.decorators.http import require_POST
-from django.views.generic import CreateView, ListView, UpdateView
+from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
 from .forms import CraftFilterForm, CraftForm, SignUpForm, StoryForm
 from .models import Craft, Follow, User
@@ -76,6 +77,15 @@ class CraftUpdateView(LoginRequiredMixin, UpdateView):
     form_class = CraftForm
 
     # Only the contributor can edit, others get 404
+    def get_queryset(self):
+        return Craft.objects.filter(contributor=self.request.user)
+
+
+class CraftDeleteView(LoginRequiredMixin, DeleteView):
+    model = Craft
+    success_url = reverse_lazy('home')
+
+    # Only the contributor can delete, others get 404
     def get_queryset(self):
         return Craft.objects.filter(contributor=self.request.user)
 
