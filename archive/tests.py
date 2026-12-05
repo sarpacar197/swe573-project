@@ -487,7 +487,15 @@ class SeedDemoTests(TestCase):
     def test_demo_user_can_log_in_and_has_a_feed(self):
         call_command('seed_demo', verbosity=0)
         self.assertTrue(self.client.login(username='demo_test', password='testpass123'))
-        self.assertEqual(len(self.client.get('/feed/').context['craft_list']), 5)
+        self.assertEqual(len(self.client.get('/feed/').context['craft_list']), 9)
+        self.assertEqual(Story.objects.count(), 4)
+        self.assertEqual(Craft.objects.filter(latitude__isnull=False).count(), 8)
+
+    @patch.dict(os.environ, {'DEMO_PASSWORD': 'testpass123'})
+    def test_running_it_twice_adds_nothing_new(self):
+        call_command('seed_demo', verbosity=0)
+        call_command('seed_demo', verbosity=0)
+        self.assertEqual(Craft.objects.count(), 9)
         self.assertEqual(Story.objects.count(), 4)
 
 
