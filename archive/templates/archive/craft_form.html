@@ -6,9 +6,24 @@
   <h1>{% if object %}Edit craft{% else %}Add craft{% endif %}</h1>
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
-    {{ form.as_p }}
-    <p><strong>Location:</strong> click on the map to place the pin.</p>
-    <div id="map" class="map"></div>
+    {{ form.non_field_errors }}
+    <fieldset>
+      <legend>Basics</legend>
+      {{ form.title.as_field_group }}
+      {{ form.description.as_field_group }}
+      {{ form.craft_type.as_field_group }}
+      {{ form.region.as_field_group }}
+      {{ form.photo.as_field_group }}
+    </fieldset>
+    <fieldset>
+      <legend>Details (optional)</legend>
+      {{ form.materials.as_field_group }}
+      {{ form.technique.as_field_group }}
+      <p><strong>Location:</strong> click on the map to place the pin.</p>
+      {{ form.latitude.errors }}{{ form.longitude.errors }}
+      {{ form.latitude }}{{ form.longitude }}
+      <div id="map" class="map"></div>
+    </fieldset>
     <button type="submit">Save</button>
   </form>
 
