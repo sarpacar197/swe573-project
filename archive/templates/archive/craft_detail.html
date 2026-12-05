@@ -9,6 +9,12 @@
   {{ craft.description|linebreaks }}
   {% if craft.materials %}<p><strong>Materials:</strong> {{ craft.materials }}</p>{% endif %}
   {% if craft.technique %}<p><strong>Technique:</strong> {{ craft.technique }}</p>{% endif %}
+  {% if craft.parts.all %}
+    <h2>Parts</h2>
+    {% for part in craft.parts.all %}
+      <p><strong>{{ part.name }}:</strong> {{ part.description }}</p>
+    {% endfor %}
+  {% endif %}
   {% if craft.latitude is not None and craft.longitude is not None %}
     <div id="map" class="map"></div>
     <script>
@@ -20,6 +26,7 @@
     {% if user == craft.contributor %}
       <a href="{% url 'craft_edit' craft.pk %}">Edit</a>
       <a href="{% url 'craft_delete' craft.pk %}">Delete</a>
+      <a href="{% url 'add_part' craft.pk %}">Add part</a>
     {% endif %}</p>
 
   <h2>Making stories</h2>
