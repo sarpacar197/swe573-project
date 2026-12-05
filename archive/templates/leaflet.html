@@ -9,6 +9,8 @@
     const map = L.map(id).setView(center, zoom);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      // OpenStreetMap blocks tiles without a Referer, Django's default policy sends none to other sites
+      referrerPolicy: 'strict-origin-when-cross-origin',
     }).addTo(map);
     return map;
   }
