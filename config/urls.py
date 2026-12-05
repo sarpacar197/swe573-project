@@ -29,6 +29,7 @@ urlpatterns = [
     path('feed/', views.FeedView.as_view(), name='feed'),
     path('crafts/new/', views.CraftCreateView.as_view(), name='craft_create'),
     path('crafts/<int:pk>/', views.craft_detail, name='craft_detail'),
+    path('crafts/<int:pk>/edit/', views.CraftUpdateView.as_view(), name='craft_edit'),
     path('users/<str:username>/', views.profile, name='profile'),
     path('users/<str:username>/follow/', views.toggle_follow, name='toggle_follow'),
     path('accounts/signup/', views.signup, name='signup'),

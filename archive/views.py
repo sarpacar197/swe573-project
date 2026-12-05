@@ -4,9 +4,9 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import redirect_to_login
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
-from django.views.generic import CreateView, ListView
+from django.views.generic import CreateView, ListView, UpdateView
 
-from .forms import CraftFilterForm, SignUpForm, StoryForm
+from .forms import CraftFilterForm, CraftForm, SignUpForm, StoryForm
 from .models import Craft, Follow, User
 
 
@@ -64,11 +64,20 @@ def craft_detail(request, pk):
 
 class CraftCreateView(LoginRequiredMixin, CreateView):
     model = Craft
-    fields = ['title', 'description', 'craft_type', 'region', 'photo']
+    form_class = CraftForm
 
     def form_valid(self, form):
         form.instance.contributor = self.request.user
         return super().form_valid(form)
+
+
+class CraftUpdateView(LoginRequiredMixin, UpdateView):
+    model = Craft
+    form_class = CraftForm
+
+    # Only the contributor can edit, others get 404
+    def get_queryset(self):
+        return Craft.objects.filter(contributor=self.request.user)
 
 
 def profile(request, username):
