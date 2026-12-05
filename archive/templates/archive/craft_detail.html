@@ -5,7 +5,7 @@
 {% block content %}
   <h1>{{ craft.title }}</h1>
   <img src="{{ craft.photo.url }}" alt="{{ craft.title }}">
-  <p>{{ craft.get_craft_type_display }}, {{ craft.region }}</p>
+  <p class="meta">{{ craft.get_craft_type_display }} · {{ craft.region }}</p>
   {{ craft.description|linebreaks }}
   {% if craft.materials %}<p><strong>Materials:</strong> {{ craft.materials }}</p>{% endif %}
   {% if craft.technique %}<p><strong>Technique:</strong> {{ craft.technique }}</p>{% endif %}

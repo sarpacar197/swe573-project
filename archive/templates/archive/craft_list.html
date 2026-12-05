@@ -12,7 +12,7 @@
     {% for craft in craft_list %}
       <li>
         <a href="{{ craft.get_absolute_url }}"><img src="{{ craft.photo.url }}" alt="{{ craft.title }}"></a>
-        <p><a href="{{ craft.get_absolute_url }}">{{ craft.title }}</a><br>{{ craft.get_craft_type_display }}, {{ craft.region }}</p>
+        <p><a href="{{ craft.get_absolute_url }}">{{ craft.title }}</a><br><span class="meta">{{ craft.get_craft_type_display }} · {{ craft.region }}</span></p>
       </li>
     {% empty %}
       <li>{% block empty %}{% if request.GET %}No crafts match your filters.{% else %}No crafts yet.{% endif %}{% endblock %}</li>
