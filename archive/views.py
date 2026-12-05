@@ -2,6 +2,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import redirect_to_login
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views.decorators.http import require_POST
@@ -27,6 +28,9 @@ def filter_crafts(params):
         crafts = crafts.filter(craft_type=params['craft_type'])
     if params.get('region'):
         crafts = crafts.filter(region__icontains=params['region'])
+    if params.get('search'):
+        # Q(...) | Q(...) means title OR description
+        crafts = crafts.filter(Q(title__icontains=params['search']) | Q(description__icontains=params['search']))
     return crafts
 
 

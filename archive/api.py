@@ -28,7 +28,7 @@ class CraftListView(generics.ListCreateAPIView):
         return filter_crafts(self.request.query_params)
 
     # Shows the two filters in Swagger
-    @extend_schema(parameters=[OpenApiParameter('craft_type'), OpenApiParameter('region')])
+    @extend_schema(parameters=[OpenApiParameter('craft_type'), OpenApiParameter('region'), OpenApiParameter('search')])
     def get(self, request):
         return super().get(request)
 

@@ -31,3 +31,4 @@ class StoryForm(forms.ModelForm):
 class CraftFilterForm(forms.Form):
     craft_type = forms.ChoiceField(choices=[('', 'All types')] + Craft.CraftType.choices, required=False)
     region = forms.CharField(required=False)
+    search = forms.CharField(required=False, label='Keyword')
