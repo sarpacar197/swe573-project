@@ -340,6 +340,16 @@ class FilterTests(TestCase):
     def test_filters_combined(self):
         self.assertEqual(self.titles({'craft_type': 'pottery', 'region': 'Uşak'}), {'Uşak bowl'})
 
+    def test_keyword_in_title_or_description(self):
+        Craft.objects.filter(title='Kütahya tile').update(description='Painted with cobalt blue')
+        self.assertEqual(self.titles({'search': 'bowl'}), {'Uşak bowl'})
+        self.assertEqual(self.titles({'search': 'cobalt'}), {'Kütahya tile'})
+        self.assertEqual(self.titles({'search': 'uşak', 'craft_type': 'kilim'}), {'Uşak kilim'})
+
+    def test_keyword_search_in_api(self):
+        response = self.client.get('/api/crafts/', {'search': 'bowl'})
+        self.assertEqual([craft['title'] for craft in response.json()['results']], ['Uşak bowl'])
+
     def test_no_match_message(self):
         response = self.client.get('/', {'craft_type': 'glass'})
         self.assertContains(response, 'No crafts match your filters.')
