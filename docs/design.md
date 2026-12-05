@@ -57,6 +57,9 @@ Dependencies:
 | | created_at | `DateTimeField(auto_now_add=True)` | |
 | | updated_at | `DateTimeField(auto_now=True)` | |
 | | Meta | `ordering = ["created_at"]` | oldest first; Final: `UniqueConstraint(craft, author)` |
+| **Part** | craft | `ForeignKey(Craft, on_delete=CASCADE, related_name="parts")` | one piece of a craft with several pieces |
+| | name | `CharField(max_length=100)` | e.g. "Lid" |
+| | description | `TextField` | |
 | **Follow** | follower | `ForeignKey(User, on_delete=CASCADE, related_name="following")` | the user who follows |
 | | following | `ForeignKey(User, on_delete=CASCADE, related_name="followers")` | the user being followed |
 | | created_at | `DateTimeField(auto_now_add=True)` | |
@@ -99,6 +102,11 @@ classDiagram
         +int id
         +datetime created_at
     }
+    class Part {
+        +int id
+        +str name
+        +str description
+    }
     class CraftType {
         <<enumeration>>
         CARPET
@@ -116,6 +124,7 @@ classDiagram
     User "1" --> "0..*" Craft : contributes
     User "1" --> "0..*" Story : writes
     Craft "1" *-- "0..*" Story : has
+    Craft "1" *-- "0..*" Part : has
     User "1" --> "0..*" Follow : follower
     User "1" --> "0..*" Follow : following
     Craft ..> CraftType : uses
@@ -155,7 +164,7 @@ Authentication: `Token <key>` header (DRF `TokenAuthentication`) or the browser 
 | GET, PATCH | `/api/users/me/` | Token | Read / update own profile | FR-06 | No |
 | GET | `/api/crafts/` | Public | List crafts; query params `craft_type`, `region`, `search` (title or description), `page` | FR-08, FR-20 to FR-23 | Yes |
 | POST | `/api/crafts/` | Token | Create a craft (multipart, with photo) | FR-07 | Yes |
-| GET | `/api/crafts/{id}/` | Public | Craft detail, with materials, technique, latitude and longitude | FR-09, FR-28, FR-29 | Yes |
+| GET | `/api/crafts/{id}/` | Public | Craft detail, with materials, technique, latitude, longitude and parts | FR-09, FR-28, FR-29, FR-30 | Yes |
 | PUT, PATCH, DELETE | `/api/crafts/{id}/` | Token (owner, others 403) | Edit / delete own craft | FR-10 | Final |
 | GET | `/api/crafts/{id}/stories/` | Public | List stories of a craft, oldest first | FR-15 | Yes |
 | POST | `/api/crafts/{id}/stories/` | Token | Add a making story | FR-13 | Yes |
@@ -177,6 +186,7 @@ Authentication: `Token <key>` header (DRF `TokenAuthentication`) or the browser 
 | `/crafts/{id}/` | Craft detail, stories, add-story form | Public (form: login) | Yes |
 | `/crafts/{id}/edit/` | Edit own craft, with the map | Owner | Final |
 | `/crafts/{id}/delete/` | Delete own craft after a confirmation (others 404) | Owner | Final |
+| `/crafts/{id}/parts/new/` | Add a part to own craft (others 404) | Owner | Final |
 | `/map/` | All crafts with a location as pins (data passed with `json_script`) | Public | Final |
 | `/users/{username}/` | Profile with follow button | Public | Yes |
 | `/users/{username}/follow/` | POST only: follow / unfollow toggle | Login | Yes |
