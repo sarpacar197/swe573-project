@@ -3,7 +3,7 @@
 {% block content %}
   <h1>{% block heading %}Crafts{% endblock %}</h1>
   {% block filters %}
-    <form method="get">
+    <form method="get" class="filters">
       {{ filter_form.as_p }}
       <button type="submit">Filter</button>
     </form>
@@ -11,11 +11,8 @@
   <ul class="crafts">
     {% for craft in craft_list %}
       <li>
-        <a href="{{ craft.get_absolute_url }}">
-          <img src="{{ craft.photo.url }}" alt="{{ craft.title }}">
-          {{ craft.title }}
-        </a>
-        <br>{{ craft.get_craft_type_display }}, {{ craft.region }}
+        <a href="{{ craft.get_absolute_url }}"><img src="{{ craft.photo.url }}" alt="{{ craft.title }}"></a>
+        <p><a href="{{ craft.get_absolute_url }}">{{ craft.title }}</a><br>{{ craft.get_craft_type_display }}, {{ craft.region }}</p>
       </li>
     {% empty %}
       <li>{% block empty %}{% if request.GET %}No crafts match your filters.{% else %}No crafts yet.{% endif %}{% endblock %}</li>

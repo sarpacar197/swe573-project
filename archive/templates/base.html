@@ -10,7 +10,8 @@
     nav a { color: white; }
     nav .home { margin-right: auto; font-size: 24px; text-decoration: none; }
     nav form { margin: 0; }
-    main { max-width: 900px; margin: 0 auto; padding: 16px 24px; }
+    main { max-width: 900px; margin: 0 auto; padding: 16px 24px 40px; }
+    a { color: #7a1f1f; }
     h1 { border-bottom: 2px solid #7a1f1f; padding-bottom: 8px; }
     label { font-weight: bold; }
     input, textarea, select { display: block; width: 100%; max-width: 420px; box-sizing: border-box; padding: 8px; margin: 4px 0; font: inherit; border: 1px solid #888; }
@@ -19,9 +20,18 @@
     .errorlist { color: #b00020; }
     img { max-width: 100%; }
     .crafts { display: flex; flex-wrap: wrap; gap: 24px; padding: 0; list-style: none; }
-    .crafts li { width: 260px; }
+    .crafts li { width: 260px; border: 1px solid #ddd; padding-bottom: 8px; }
+    .crafts p a { font-weight: bold; }
     .crafts img { display: block; width: 260px; height: 180px; object-fit: cover; }
+    .crafts p { margin: 6px 8px 0; }
     .map { height: 350px; margin: 8px 0; }
+    fieldset { border: 1px solid #ccc; margin: 0 0 16px; padding: 8px 16px; }
+    legend { font-weight: bold; padding: 0 6px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 0 16px; align-items: flex-end; }
+    .filters p { margin: 0; }
+    .filters button { margin: 4px 0; }
+    .story { border-left: 3px solid #7a1f1f; padding-left: 12px; margin-bottom: 16px; }
+    footer { border-top: 1px solid #ccc; padding: 12px 24px; text-align: center; font-size: 15px; color: #555; }
   </style>
   {% block head %}{% endblock %}
 </head>
@@ -45,5 +55,6 @@
   <main>
     {% block content %}{% endblock %}
   </main>
+  <footer>A community archive of traditional crafts. Nothing here is for sale.</footer>
 </body>
 </html>
