@@ -153,7 +153,7 @@ Authentication: `Token <key>` header (DRF `TokenAuthentication`) or the browser 
 | POST | `/api/auth/token/` | Public | Get a token for username + password (DRF `obtain_auth_token`) | FR-04 | Yes |
 | GET | `/api/users/{username}/` | Public | Public profile with counts | FR-05 | Yes |
 | GET, PATCH | `/api/users/me/` | Token | Read / update own profile | FR-06 | No |
-| GET | `/api/crafts/` | Public | List crafts; query params `craft_type`, `region`, `page` (`search` is planned for Final) | FR-08, FR-20, FR-21, FR-23 | Yes |
+| GET | `/api/crafts/` | Public | List crafts; query params `craft_type`, `region`, `search` (title or description), `page` | FR-08, FR-20 to FR-23 | Yes |
 | POST | `/api/crafts/` | Token | Create a craft (multipart, with photo) | FR-07 | Yes |
 | GET | `/api/crafts/{id}/` | Public | Craft detail, with materials, technique, latitude and longitude | FR-09, FR-28, FR-29 | Yes |
 | PUT, PATCH, DELETE | `/api/crafts/{id}/` | Token (owner, others 403) | Edit / delete own craft | FR-10 | Final |
