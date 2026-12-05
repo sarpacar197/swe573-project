@@ -80,6 +80,16 @@ class CraftUpdateView(LoginRequiredMixin, UpdateView):
         return Craft.objects.filter(contributor=self.request.user)
 
 
+def craft_map(request):
+    crafts = Craft.objects.filter(latitude__isnull=False, longitude__isnull=False)
+    pins = [
+        {'title': c.title, 'region': c.region, 'photo': c.photo.url, 'url': c.get_absolute_url(),
+         'lat': float(c.latitude), 'lon': float(c.longitude)}
+        for c in crafts
+    ]
+    return render(request, 'archive/map.html', {'pins': pins})
+
+
 def profile(request, username):
     profile_user = get_object_or_404(User, username=username)
     is_following = (

@@ -26,6 +26,7 @@ from archive import api, views
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', views.CraftListView.as_view(), name='home'),
+    path('map/', views.craft_map, name='map'),
     path('feed/', views.FeedView.as_view(), name='feed'),
     path('crafts/new/', views.CraftCreateView.as_view(), name='craft_create'),
     path('crafts/<int:pk>/', views.craft_detail, name='craft_detail'),
