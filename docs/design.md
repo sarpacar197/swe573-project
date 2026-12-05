@@ -156,7 +156,7 @@ Authentication: `Token <key>` header (DRF `TokenAuthentication`) or the browser 
 | GET | `/api/crafts/` | Public | List crafts; query params `craft_type`, `region`, `page` (`search` is planned for Final) | FR-08, FR-20, FR-21, FR-23 | Yes |
 | POST | `/api/crafts/` | Token | Create a craft (multipart, with photo) | FR-07 | Yes |
 | GET | `/api/crafts/{id}/` | Public | Craft detail, with materials, technique, latitude and longitude | FR-09, FR-28, FR-29 | Yes |
-| PATCH, DELETE | `/api/crafts/{id}/` | Token (owner) | Edit / delete own craft | FR-10 | No |
+| PUT, PATCH, DELETE | `/api/crafts/{id}/` | Token (owner, others 403) | Edit / delete own craft | FR-10 | Final |
 | GET | `/api/crafts/{id}/stories/` | Public | List stories of a craft, oldest first | FR-15 | Yes |
 | POST | `/api/crafts/{id}/stories/` | Token | Add a making story | FR-13 | Yes |
 | PATCH, DELETE | `/api/stories/{id}/` | Token (author) | Edit / delete own story | FR-14 | No |
@@ -176,7 +176,7 @@ Authentication: `Token <key>` header (DRF `TokenAuthentication`) or the browser 
 | `/crafts/new/` | Add craft form | Login | Yes |
 | `/crafts/{id}/` | Craft detail, stories, add-story form | Public (form: login) | Yes |
 | `/crafts/{id}/edit/` | Edit own craft, with the map | Owner | Final |
-| `/crafts/{id}/delete/` | Delete own craft | Owner | No |
+| `/crafts/{id}/delete/` | Delete own craft after a confirmation (others 404) | Owner | Final |
 | `/map/` | All crafts with a location as pins (data passed with `json_script`) | Public | Final |
 | `/users/{username}/` | Profile with follow button | Public | Yes |
 | `/users/{username}/follow/` | POST only: follow / unfollow toggle | Login | Yes |

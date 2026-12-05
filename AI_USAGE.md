@@ -15,3 +15,4 @@ Reliance: suggestion / partial generation / major generation.
 | 2026-11-28 | Claude Code | API for follow, feed and filters, Swagger UI, with tests (#13) | major generation | Tried the site. The code was not read before the MVP submission. |
 | 2026-11-29 | Claude Code | Demo data command, demo texts and photo search (#17) | major generation | Tried the site. The code was not read before the MVP submission. |
 | 2026-12-05 | Claude Code | Map, location fields, edit page, demo data texts and doc updates (#45) | major generation | _to fill in_ |
+| 2026-12-05 | Claude Code | Delete own craft, API edit/delete for the owner, with tests (#19) | major generation | _to fill in_ |
