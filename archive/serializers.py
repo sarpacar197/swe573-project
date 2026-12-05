@@ -31,7 +31,8 @@ class CraftSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Craft
-        fields = ['id', 'title', 'description', 'craft_type', 'region', 'photo', 'contributor', 'created_at']
+        fields = ['id', 'title', 'description', 'craft_type', 'region', 'materials', 'technique',
+                  'latitude', 'longitude', 'photo', 'contributor', 'created_at']
 
 
 class StorySerializer(serializers.ModelSerializer):
