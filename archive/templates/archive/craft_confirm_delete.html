@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h1>Delete {{ craft.title }}?</h1>
+  <p>The craft and its making stories will be deleted.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Delete</button>
+    <a href="{{ craft.get_absolute_url }}">Cancel</a>
+  </form>
+{% endblock %}

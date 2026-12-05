@@ -17,7 +17,10 @@
     </script>
   {% endif %}
   <p>Added by <a href="{% url 'profile' craft.contributor.username %}">{{ craft.contributor }}</a> on {{ craft.created_at|date }}
-    {% if user == craft.contributor %}<a href="{% url 'craft_edit' craft.pk %}">Edit</a>{% endif %}</p>
+    {% if user == craft.contributor %}
+      <a href="{% url 'craft_edit' craft.pk %}">Edit</a>
+      <a href="{% url 'craft_delete' craft.pk %}">Delete</a>
+    {% endif %}</p>
 
   <h2>Making stories</h2>
   {% for story in craft.stories.all %}
