@@ -1,7 +1,7 @@
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
-from .models import Craft, Story, User
+from .models import Craft, Part, Story, User
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -26,13 +26,20 @@ class UserSerializer(serializers.ModelSerializer):
         fields = ['username', 'bio', 'region', 'followers_count', 'following_count']
 
 
+class PartSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Part
+        fields = ['name', 'description']
+
+
 class CraftSerializer(serializers.ModelSerializer):
     contributor = serializers.CharField(source='contributor.username', read_only=True)
+    parts = PartSerializer(many=True, read_only=True)
 
     class Meta:
         model = Craft
         fields = ['id', 'title', 'description', 'craft_type', 'region', 'materials', 'technique',
-                  'latitude', 'longitude', 'photo', 'contributor', 'created_at']
+                  'latitude', 'longitude', 'photo', 'contributor', 'parts', 'created_at']
 
 
 class StorySerializer(serializers.ModelSerializer):
