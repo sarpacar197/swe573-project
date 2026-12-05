@@ -8,7 +8,10 @@
     body { margin: 0; font-family: "Times New Roman", serif; font-size: 18px; background: white; color: black; overflow-wrap: anywhere; }
     nav { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; padding: 12px 24px; background: #7a1f1f; color: white; }
     nav a { color: white; }
-    nav .home { margin-right: auto; font-size: 24px; text-decoration: none; }
+    nav .home { font-size: 24px; text-decoration: none; }
+    nav .search { display: flex; flex: 1; max-width: 420px; margin-right: auto; }
+    nav .search input { margin: 0; border: 0; border-radius: 3px 0 0 3px; }
+    nav .search button { border-radius: 0 3px 3px 0; }
     nav form { margin: 0; }
     main { max-width: 900px; margin: 0 auto; padding: 16px 24px 40px; }
     a { color: #7a1f1f; }
@@ -38,6 +41,10 @@
 <body>
   <nav>
     <a class="home" href="{% url 'home' %}">Craft Heritage Archive</a>
+    <form class="search" method="get" action="{% url 'home' %}" role="search">
+      <input type="search" name="search" value="{{ request.GET.search }}" placeholder="Search crafts" aria-label="Search crafts">
+      <button type="submit">Search</button>
+    </form>
     <a href="{% url 'map' %}">Map</a>
     {% if user.is_authenticated %}
       <a href="{% url 'feed' %}">Feed</a>

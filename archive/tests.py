@@ -346,6 +346,12 @@ class FilterTests(TestCase):
         self.assertEqual(self.titles({'search': 'cobalt'}), {'Kütahya tile'})
         self.assertEqual(self.titles({'search': 'uşak', 'craft_type': 'kilim'}), {'Uşak kilim'})
 
+    def test_search_box_in_header_keeps_its_value(self):
+        response = self.client.get('/feed/', follow=True)
+        self.assertContains(response, 'name="search"')
+        response = self.client.get('/', {'search': 'bowl'})
+        self.assertContains(response, 'value="bowl"', count=2)
+
     def test_keyword_search_in_api(self):
         response = self.client.get('/api/crafts/', {'search': 'bowl'})
         self.assertEqual([craft['title'] for craft in response.json()['results']], ['Uşak bowl'])

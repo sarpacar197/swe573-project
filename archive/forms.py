@@ -31,4 +31,5 @@ class StoryForm(forms.ModelForm):
 class CraftFilterForm(forms.Form):
     craft_type = forms.ChoiceField(choices=[('', 'All types')] + Craft.CraftType.choices, required=False)
     region = forms.CharField(required=False)
-    search = forms.CharField(required=False, label='Keyword')
+    # Typed in the search box in the header, kept here so the filters do not drop it
+    search = forms.CharField(required=False, widget=forms.HiddenInput)
