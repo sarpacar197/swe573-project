@@ -24,8 +24,10 @@
 
   <h2>Making stories</h2>
   {% for story in craft.stories.all %}
-    <p><a href="{% url 'profile' story.author.username %}">{{ story.author }}</a>, {{ story.created_at|date }}</p>
-    {{ story.body|linebreaks }}
+    <div class="story">
+      <p><a href="{% url 'profile' story.author.username %}">{{ story.author }}</a>, {{ story.created_at|date }}</p>
+      {{ story.body|linebreaks }}
+    </div>
   {% empty %}
     <p>No stories yet.</p>
   {% endfor %}
