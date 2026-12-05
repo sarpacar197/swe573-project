@@ -1,7 +1,7 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 
-from .models import Craft, Story, User
+from .models import Craft, Part, Story, User
 
 
 # UserCreationForm uses Django's default User, so point it to our custom User
@@ -26,6 +26,12 @@ class StoryForm(forms.ModelForm):
         model = Story
         fields = ['body']
         labels = {'body': 'How is it made?'}
+
+
+class PartForm(forms.ModelForm):
+    class Meta:
+        model = Part
+        fields = ['name', 'description']
 
 
 class CraftFilterForm(forms.Form):

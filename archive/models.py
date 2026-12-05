@@ -68,6 +68,16 @@ class Story(models.Model):
         return f'{self.author} on {self.craft}'
 
 
+# One piece of a craft that has several, e.g. the lid of a jug
+class Part(models.Model):
+    craft = models.ForeignKey(Craft, on_delete=models.CASCADE, related_name='parts')
+    name = models.CharField(max_length=100)
+    description = models.TextField()
+
+    def __str__(self):
+        return self.name
+
+
 class Follow(models.Model):
     follower = models.ForeignKey(User, on_delete=models.CASCADE, related_name='following')
     following = models.ForeignKey(User, on_delete=models.CASCADE, related_name='followers')

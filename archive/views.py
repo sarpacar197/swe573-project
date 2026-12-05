@@ -8,7 +8,7 @@ from django.urls import reverse_lazy
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
-from .forms import CraftFilterForm, CraftForm, SignUpForm, StoryForm
+from .forms import CraftFilterForm, CraftForm, PartForm, SignUpForm, StoryForm
 from .models import Craft, Follow, User
 
 
@@ -92,6 +92,18 @@ class CraftDeleteView(LoginRequiredMixin, DeleteView):
     # Only the contributor can delete, others get 404
     def get_queryset(self):
         return Craft.objects.filter(contributor=self.request.user)
+
+
+@login_required
+def add_part(request, pk):
+    # Only the contributor can add parts, others get 404
+    craft = get_object_or_404(Craft, pk=pk, contributor=request.user)
+    form = PartForm(request.POST or None)
+    if form.is_valid():
+        form.instance.craft = craft
+        form.save()
+        return redirect(craft)
+    return render(request, 'archive/part_form.html', {'craft': craft, 'form': form})
 
 
 def craft_map(request):

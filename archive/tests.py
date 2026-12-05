@@ -616,3 +616,35 @@ class DeleteCraftTests(TestCase):
         self.assertEqual(self.client.delete(self.api, headers=self.token(self.mehmet)).status_code, 403)
         self.assertEqual(self.client.delete(self.api, headers=self.token(self.ayse)).status_code, 204)
         self.assertFalse(Craft.objects.exists())
+
+
+class PartTests(TestCase):
+    def setUp(self):
+        self.ayse = User.objects.create_user(username='ayse', password='testpass123')
+        self.craft = Craft.objects.create(
+            title='İznik jug', description='x', craft_type='pottery', region='İznik',
+            photo='crafts/x.gif', contributor=self.ayse,
+        )
+        self.url = f'/crafts/{self.craft.pk}/parts/new/'
+
+    def test_owner_adds_part(self):
+        self.client.force_login(self.ayse)
+        response = self.client.post(self.url, {'name': 'Lid', 'description': 'Blue tulips.'})
+        self.assertRedirects(response, f'/crafts/{self.craft.pk}/')
+        page = self.client.get(f'/crafts/{self.craft.pk}/')
+        self.assertContains(page, 'Lid')
+        self.assertContains(page, 'Add part')
+
+    def test_other_user_cannot_add_part(self):
+        mehmet = User.objects.create_user(username='mehmet', password='testpass123')
+        self.client.force_login(mehmet)
+        self.assertEqual(self.client.post(self.url, {'name': 'Lid', 'description': 'x'}).status_code, 404)
+        self.assertNotContains(self.client.get(f'/crafts/{self.craft.pk}/'), 'Add part')
+
+    def test_visitor_is_sent_to_login(self):
+        self.assertRedirects(self.client.get(self.url), f'/accounts/login/?next={self.url}')
+
+    def test_parts_in_api(self):
+        self.craft.parts.create(name='Lid', description='Blue tulips.')
+        response = self.client.get(f'/api/crafts/{self.craft.pk}/')
+        self.assertEqual(response.json()['parts'], [{'name': 'Lid', 'description': 'Blue tulips.'}])
