@@ -47,7 +47,13 @@ Set `DEMO_PASSWORD` to a password of your choice and run:
 python manage.py seed_demo
 ```
 
-It adds the users `demo_ayse`, `demo_mehmet` and `demo_test` with a few crafts, stories and follows. The photos in `demo_photos/` are from Wikimedia Commons, their authors and licences are in `seed_demo.py`.
+It adds the users `demo_ayse`, `demo_mehmet` and `demo_test` with nine crafts (eight of them with a place on the map), stories and follows. Running it again updates the texts and does not add anything twice. The photos in `demo_photos/` are from Wikimedia Commons, their authors and licences are in `seed_demo.py`.
+
+## Third-party software and data
+
+- [Leaflet](https://leafletjs.com) 1.9.4 draws the maps, loaded from unpkg. BSD-2-Clause licence.
+- Map tiles from [OpenStreetMap](https://www.openstreetmap.org/copyright). The data is under the ODbL licence and the attribution is shown on every map.
+- The Python packages are listed in `requirements.txt`.
 
 ## Run the tests
 
