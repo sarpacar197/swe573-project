@@ -558,3 +558,45 @@ class MapTests(TestCase):
         mehmet = User.objects.create_user(username='mehmet', password='testpass123')
         self.client.force_login(mehmet)
         self.assertEqual(self.client.get(f'/crafts/{self.usak.pk}/edit/').status_code, 404)
+
+
+class DeleteCraftTests(TestCase):
+    def setUp(self):
+        self.ayse = User.objects.create_user(username='ayse', password='testpass123')
+        self.mehmet = User.objects.create_user(username='mehmet', password='testpass123')
+        self.craft = Craft.objects.create(
+            title='Uşak carpet', description='x', craft_type='carpet', region='Uşak',
+            photo='crafts/x.gif', contributor=self.ayse,
+        )
+        self.url = f'/crafts/{self.craft.pk}/delete/'
+        self.api = f'/api/crafts/{self.craft.pk}/'
+
+    def token(self, user):
+        return {'Authorization': f'Token {Token.objects.create(user=user).key}'}
+
+    def test_contributor_deletes_craft(self):
+        self.client.force_login(self.ayse)
+        self.assertContains(self.client.get(self.url), 'Delete Uşak carpet?')
+        self.assertRedirects(self.client.post(self.url), '/')
+        self.assertFalse(Craft.objects.exists())
+
+    def test_other_user_cannot_delete(self):
+        self.client.force_login(self.mehmet)
+        self.assertEqual(self.client.post(self.url).status_code, 404)
+        self.assertTrue(Craft.objects.exists())
+
+    def test_visitor_is_sent_to_login(self):
+        self.assertRedirects(self.client.post(self.url), f'/accounts/login/?next={self.url}')
+
+    def test_api_edit_only_by_contributor(self):
+        data = '{"title": "New title"}'
+        self.assertEqual(self.client.patch(self.api, data, content_type='application/json').status_code, 401)
+        response = self.client.patch(self.api, data, content_type='application/json', headers=self.token(self.mehmet))
+        self.assertEqual(response.status_code, 403)
+        response = self.client.patch(self.api, data, content_type='application/json', headers=self.token(self.ayse))
+        self.assertEqual(response.json()['title'], 'New title')
+
+    def test_api_delete_only_by_contributor(self):
+        self.assertEqual(self.client.delete(self.api, headers=self.token(self.mehmet)).status_code, 403)
+        self.assertEqual(self.client.delete(self.api, headers=self.token(self.ayse)).status_code, 204)
+        self.assertFalse(Craft.objects.exists())
