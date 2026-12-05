@@ -28,6 +28,8 @@ Dependencies:
 | whitenoise | Serves static files (admin CSS) in production without a separate web server. |
 | dj-database-url | Turns the `DATABASE_URL` variable into Django's database settings. |
 | django-cloudinary-storage | Stores uploaded photos on Cloudinary in production. |
+| Leaflet 1.9.4 (from a CDN, not a Python package) | Draws the maps. BSD-2-Clause licence. |
+| OpenStreetMap tiles | Map images under the ODbL licence; the attribution is shown on every map. |
 
 ## 2. Data model
 
@@ -42,6 +44,8 @@ Dependencies:
 | | description | `TextField` | |
 | | craft_type | `CharField(max_length=20, choices=CraftType.choices)` | carpet, kilim, pottery, weaving, embroidery, woodwork, metalwork, glass, basketry, other |
 | | region | `CharField(max_length=100)` | free text, e.g. "Uşak, Aegean" |
+| | materials, technique | `CharField(max_length=200, blank=True)` | optional |
+| | latitude, longitude | `DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)` | optional; -90..90 and -180..180 checked by validators |
 | | photo | `ImageField(upload_to="crafts/")` | max 5 MB (validator on the model, so the form and the API use the same rule) |
 | | contributor | `ForeignKey(User, on_delete=CASCADE, related_name="crafts")` | set automatically to the logged-in user |
 | | created_at | `DateTimeField(auto_now_add=True)` | |
@@ -136,6 +140,7 @@ Actors: **Visitor** (not logged in), **Registered user**, **Moderator** (staff),
 | UC-11 | Follow / unfollow a user | Registered user | On a profile → click Follow / Unfollow | US-FOL-01–05 |
 | UC-12 | View feed | Registered user | Click "Feed" → crafts by followed users | US-FEE-01–07 |
 | UC-13 | Search and filter crafts | Visitor | Choose type, enter region or keyword → filtered list | US-SEA-01–07 |
+| UC-15 | View the map | Visitor | Click "Map" → pins of crafts → click a pin → title, photo, region, link | FR-28 |
 | UC-14 | Moderate content | Moderator | Log in to `/admin/` → delete content or deactivate a user | US-MOD-01–05 |
 
 ## 4. API endpoints
@@ -150,7 +155,7 @@ Authentication: `Token <key>` header (DRF `TokenAuthentication`) or the browser 
 | GET, PATCH | `/api/users/me/` | Token | Read / update own profile | FR-06 | No |
 | GET | `/api/crafts/` | Public | List crafts; query params `craft_type`, `region`, `page` (`search` is planned for Final) | FR-08, FR-20, FR-21, FR-23 | Yes |
 | POST | `/api/crafts/` | Token | Create a craft (multipart, with photo) | FR-07 | Yes |
-| GET | `/api/crafts/{id}/` | Public | Craft detail | FR-09 | Yes |
+| GET | `/api/crafts/{id}/` | Public | Craft detail, with materials, technique, latitude and longitude | FR-09, FR-28, FR-29 | Yes |
 | PATCH, DELETE | `/api/crafts/{id}/` | Token (owner) | Edit / delete own craft | FR-10 | No |
 | GET | `/api/crafts/{id}/stories/` | Public | List stories of a craft, oldest first | FR-15 | Yes |
 | POST | `/api/crafts/{id}/stories/` | Token | Add a making story | FR-13 | Yes |
@@ -170,7 +175,9 @@ Authentication: `Token <key>` header (DRF `TokenAuthentication`) or the browser 
 | `/` | Craft list with type/region filters | Public | Yes |
 | `/crafts/new/` | Add craft form | Login | Yes |
 | `/crafts/{id}/` | Craft detail, stories, add-story form | Public (form: login) | Yes |
-| `/crafts/{id}/edit/`, `/crafts/{id}/delete/` | Edit / delete own craft | Owner | No |
+| `/crafts/{id}/edit/` | Edit own craft, with the map | Owner | Final |
+| `/crafts/{id}/delete/` | Delete own craft | Owner | No |
+| `/map/` | All crafts with a location as pins (data passed with `json_script`) | Public | Final |
 | `/users/{username}/` | Profile with follow button | Public | Yes |
 | `/users/{username}/follow/` | POST only: follow / unfollow toggle | Login | Yes |
 | `/feed/` | Personal feed | Login | Yes |

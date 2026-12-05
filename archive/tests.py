@@ -13,6 +13,7 @@ from django.utils import timezone
 
 from rest_framework.authtoken.models import Token
 
+from .forms import CraftForm
 from .models import Craft, Follow, Story
 
 User = get_user_model()
@@ -486,5 +487,74 @@ class SeedDemoTests(TestCase):
     def test_demo_user_can_log_in_and_has_a_feed(self):
         call_command('seed_demo', verbosity=0)
         self.assertTrue(self.client.login(username='demo_test', password='testpass123'))
-        self.assertEqual(len(self.client.get('/feed/').context['craft_list']), 5)
+        self.assertEqual(len(self.client.get('/feed/').context['craft_list']), 9)
         self.assertEqual(Story.objects.count(), 4)
+        self.assertEqual(Craft.objects.filter(latitude__isnull=False).count(), 8)
+
+    @patch.dict(os.environ, {'DEMO_PASSWORD': 'testpass123'})
+    def test_running_it_twice_adds_nothing_new(self):
+        call_command('seed_demo', verbosity=0)
+        call_command('seed_demo', verbosity=0)
+        self.assertEqual(Craft.objects.count(), 9)
+        self.assertEqual(Story.objects.count(), 4)
+
+
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp())
+class MapTests(TestCase):
+    def setUp(self):
+        self.ayse = User.objects.create_user(username='ayse', password='testpass123')
+        self.usak = Craft.objects.create(
+            title='Uşak carpet', description='x', craft_type='carpet', region='Uşak', photo='crafts/x.gif',
+            contributor=self.ayse, latitude='38.68', longitude='29.41', materials='Wool', technique='Knotting',
+        )
+        self.no_place = Craft.objects.create(
+            title='Unknown kilim', description='x', craft_type='kilim', region='?', photo='crafts/x.gif',
+            contributor=self.ayse,
+        )
+
+    def form(self, latitude, longitude):
+        return CraftForm({
+            'title': 'Kilim', 'description': 'x', 'craft_type': 'kilim', 'region': 'Sivas',
+            'latitude': latitude, 'longitude': longitude,
+        }, {'photo': SimpleUploadedFile('k.gif', GIF)})
+
+    def test_coordinates_out_of_range_are_rejected(self):
+        self.assertTrue(self.form('39.75', '37.02').is_valid())
+        self.assertFalse(self.form('90.5', '37.02').is_valid())
+        self.assertFalse(self.form('39.75', '-180.5').is_valid())
+
+    def test_api_rejects_coordinates_out_of_range(self):
+        token = Token.objects.create(user=self.ayse)
+        response = self.client.post('/api/crafts/', {
+            'title': 'Kilim', 'description': 'x', 'craft_type': 'kilim', 'region': 'Sivas',
+            'latitude': '100', 'longitude': '37', 'photo': SimpleUploadedFile('k.gif', GIF),
+        }, headers={'Authorization': f'Token {token.key}'})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('latitude', response.json())
+
+    def test_map_page_shows_only_crafts_with_coordinates(self):
+        response = self.client.get('/map/')
+        self.assertEqual(response.status_code, 200)
+        titles = [pin['title'] for pin in response.context['pins']]
+        self.assertEqual(titles, ['Uşak carpet'])
+        self.assertContains(response, 'id="pins"')
+
+    def test_api_has_the_new_fields(self):
+        craft = self.client.get(f'/api/crafts/{self.usak.pk}/').json()
+        self.assertEqual(craft['latitude'], '38.680000')
+        self.assertEqual(craft['longitude'], '29.410000')
+        self.assertEqual(craft['materials'], 'Wool')
+        self.assertEqual(craft['technique'], 'Knotting')
+
+    def test_detail_page_shows_materials_technique_and_map(self):
+        response = self.client.get(f'/crafts/{self.usak.pk}/')
+        self.assertContains(response, 'Wool')
+        self.assertContains(response, 'id="map"')
+        self.assertNotContains(self.client.get(f'/crafts/{self.no_place.pk}/'), 'id="map"')
+
+    def test_only_the_contributor_can_edit(self):
+        self.client.force_login(self.ayse)
+        self.assertEqual(self.client.get(f'/crafts/{self.usak.pk}/edit/').status_code, 200)
+        mehmet = User.objects.create_user(username='mehmet', password='testpass123')
+        self.client.force_login(mehmet)
+        self.assertEqual(self.client.get(f'/crafts/{self.usak.pk}/edit/').status_code, 404)

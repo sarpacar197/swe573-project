@@ -1,5 +1,6 @@
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
 
@@ -32,6 +33,13 @@ class Craft(models.Model):
     craft_type = models.CharField(max_length=20, choices=CraftType.choices)
     region = models.CharField(max_length=100)
     photo = models.ImageField(upload_to='crafts/', validators=[validate_photo_size])
+    materials = models.CharField(max_length=200, blank=True)
+    technique = models.CharField(max_length=200, blank=True)
+    # Where the craft comes from, empty if unknown
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True,
+                                   validators=[MinValueValidator(-90), MaxValueValidator(90)])
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True,
+                                    validators=[MinValueValidator(-180), MaxValueValidator(180)])
     contributor = models.ForeignKey(User, on_delete=models.CASCADE, related_name='crafts')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

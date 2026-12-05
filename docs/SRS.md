@@ -4,6 +4,7 @@
 |---|---|---|
 | 0.1 | 2026-11-27 | Initial version: purpose, scope, requirements, user stories, MVP scope. |
 | 0.2 | 2026-11-30 | US-PRO-03: the counts are separated with a comma, to match the page. Known limitation written next to NFR-12 after testing on PostgreSQL. Dates and scope are unchanged. |
+| 0.3 | 2026-12-05 | Added after the MVP feedback: FR-28 (map of crafts) and FR-29 (materials and technique). FR-10 is partly done: the contributor can edit, deleting is still open. |
 
 > There is no Milestone 1 version of this document in the repository. Version 0.1 is the baseline for the changes above.
 
@@ -100,6 +101,8 @@ The goal is to **preserve knowledge**, not to trade. The system has **no selling
 | FR-25 | The system shall let a logged-in user report a craft or story as inappropriate. | Could | No |
 | FR-26 | The system shall expose the functionality above through a REST API documented with OpenAPI and Swagger UI. | Must | Yes |
 | FR-27 | The system shall not contain any price, payment, auction or sale feature. | Must | Yes |
+| FR-28 | The system shall let a contributor mark where a craft comes from by clicking on a map, and shall show all crafts with a location as pins on a map page. Latitude must be between -90 and 90 and longitude between -180 and 180. Added after the MVP feedback. | Should | No |
+| FR-29 | The system shall let a contributor add the materials and the technique of a craft and show them on the craft page and in the API. Added after the MVP feedback. | Should | No |
 
 ## 6. Non-functional requirements
 

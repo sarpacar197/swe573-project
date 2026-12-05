@@ -13,6 +13,14 @@ class SignUpForm(UserCreationForm):
         fields = ['username', 'email']
 
 
+class CraftForm(forms.ModelForm):
+    class Meta:
+        model = Craft
+        fields = ['title', 'description', 'craft_type', 'region', 'materials', 'technique', 'photo', 'latitude', 'longitude']
+        # Filled by clicking on the map
+        widgets = {'latitude': forms.HiddenInput, 'longitude': forms.HiddenInput}
+
+
 class StoryForm(forms.ModelForm):
     class Meta:
         model = Story

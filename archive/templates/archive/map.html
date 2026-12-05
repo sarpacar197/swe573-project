@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block head %}{% include 'leaflet.html' %}{% endblock %}
+
+{% block content %}
+  <h1>Map</h1>
+  <div id="map" class="map" style="height: 500px"></div>
+  {{ pins|json_script:"pins" }}
+
+  <script>
+    const map = makeMap('map', [39, 35], 5);
+    for (const pin of JSON.parse(document.getElementById('pins').textContent)) {
+      // Built with textContent so a title cannot inject HTML
+      const popup = document.createElement('div');
+      const link = document.createElement('a');
+      const photo = document.createElement('img');
+      link.href = pin.url;
+      link.textContent = pin.title;
+      photo.src = pin.photo;
+      photo.alt = pin.title;
+      photo.width = 120;
+      popup.append(photo, document.createElement('br'), link, document.createElement('br'), pin.region);
+      L.marker([pin.lat, pin.lon]).addTo(map).bindPopup(popup);
+    }
+  </script>
+{% endblock %}

@@ -1,10 +1,34 @@
 {% extends 'base.html' %}
 
+{% block head %}{% include 'leaflet.html' %}{% endblock %}
+
 {% block content %}
-  <h1>Add craft</h1>
+  <h1>{% if object %}Edit craft{% else %}Add craft{% endif %}</h1>
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
     {{ form.as_p }}
+    <p><strong>Location:</strong> click on the map to place the pin.</p>
+    <div id="map" class="map"></div>
     <button type="submit">Save</button>
   </form>
+
+  <script>
+    const latitude = document.getElementById('id_latitude');
+    const longitude = document.getElementById('id_longitude');
+    const map = makeMap('map', [39, 35], 5);
+    let pin = null;
+
+    function placePin(position) {
+      if (pin) { pin.setLatLng(position); } else { pin = L.marker(position).addTo(map); }
+    }
+
+    // Editing: show the saved pin
+    if (latitude.value) { placePin([latitude.value, longitude.value]); }
+
+    map.on('click', function (event) {
+      placePin(event.latlng);
+      latitude.value = event.latlng.lat.toFixed(6);
+      longitude.value = event.latlng.lng.toFixed(6);
+    });
+  </script>
 {% endblock %}
