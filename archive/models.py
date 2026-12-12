@@ -1,6 +1,6 @@
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.urls import reverse
 
@@ -35,6 +35,8 @@ class Craft(models.Model):
     photo = models.ImageField(upload_to='crafts/', validators=[validate_photo_size])
     materials = models.CharField(max_length=200, blank=True)
     technique = models.CharField(max_length=200, blank=True)
+    # Main colour as a hex code like #7a1f1f, picked in the form
+    color = models.CharField(max_length=7, blank=True, validators=[RegexValidator('^#[0-9a-fA-F]{6}$')])
     # Where the craft comes from, empty if unknown
     latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True,
                                    validators=[MinValueValidator(-90), MaxValueValidator(90)])

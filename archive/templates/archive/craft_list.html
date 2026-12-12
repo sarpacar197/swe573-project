@@ -1,5 +1,7 @@
 {% extends 'base.html' %}
 
+{% block head %}{% include 'leaflet.html' %}{% endblock %}
+
 {% block content %}
   <h1>{% block heading %}Crafts{% endblock %}</h1>
   {% block filters %}
@@ -8,6 +10,11 @@
       <button type="submit">Filter</button>
     </form>
   {% endblock %}
+  {% if pins %}
+    <div id="map" class="map"></div>
+    {{ pins|json_script:"pins" }}
+    <script>addPins(makeMap('map', [20, 0], 2), 'pins');</script>
+  {% endif %}
   <ul class="crafts">
     {% for craft in craft_list %}
       <li>

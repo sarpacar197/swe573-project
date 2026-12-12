@@ -34,6 +34,15 @@ def filter_crafts(params):
     return crafts
 
 
+# Map pins for the crafts that have a location
+def make_pins(crafts):
+    return [
+        {'title': c.title, 'region': c.region, 'photo': c.photo.url, 'url': c.get_absolute_url(),
+         'lat': float(c.latitude), 'lon': float(c.longitude)}
+        for c in crafts if c.latitude is not None and c.longitude is not None
+    ]
+
+
 class CraftListView(ListView):
     model = Craft
     paginate_by = 12
@@ -42,7 +51,10 @@ class CraftListView(ListView):
         return filter_crafts(self.request.GET)
 
     def get_context_data(self, **kwargs):
-        return super().get_context_data(filter_form=CraftFilterForm(self.request.GET), **kwargs)
+        context = super().get_context_data(filter_form=CraftFilterForm(self.request.GET), **kwargs)
+        # Only the crafts shown on this page
+        context['pins'] = make_pins(context['craft_list'])
+        return context
 
 
 class FeedView(LoginRequiredMixin, CraftListView):
@@ -107,13 +119,7 @@ def add_part(request, pk):
 
 
 def craft_map(request):
-    crafts = Craft.objects.filter(latitude__isnull=False, longitude__isnull=False)
-    pins = [
-        {'title': c.title, 'region': c.region, 'photo': c.photo.url, 'url': c.get_absolute_url(),
-         'lat': float(c.latitude), 'lon': float(c.longitude)}
-        for c in crafts
-    ]
-    return render(request, 'archive/map.html', {'pins': pins})
+    return render(request, 'archive/map.html', {'pins': make_pins(Craft.objects.all())})
 
 
 def profile(request, username):

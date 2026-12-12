@@ -648,3 +648,91 @@ class PartTests(TestCase):
         self.craft.parts.create(name='Lid', description='Blue tulips.')
         response = self.client.get(f'/api/crafts/{self.craft.pk}/')
         self.assertEqual(response.json()['parts'], [{'name': 'Lid', 'description': 'Blue tulips.'}])
+
+
+class HomeMapTests(TestCase):
+    def test_home_map_shows_crafts_with_a_location(self):
+        ayse = User.objects.create_user(username='ayse', password='testpass123')
+        Craft.objects.create(title='Uşak carpet', description='x', craft_type='carpet', region='Uşak',
+                             photo='crafts/x.gif', contributor=ayse, latitude=38.68, longitude=29.41)
+        Craft.objects.create(title='Old kilim', description='x', craft_type='kilim', region='East',
+                             photo='crafts/y.gif', contributor=ayse)
+        response = self.client.get('/')
+        self.assertEqual([pin['title'] for pin in response.context['pins']], ['Uşak carpet'])
+        self.assertContains(response, 'id="map"')
+
+    def test_no_map_without_locations(self):
+        self.assertNotContains(self.client.get('/'), 'id="map"')
+
+
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp())
+class ColorTests(TestCase):
+    def setUp(self):
+        self.ayse = User.objects.create_user(username='ayse', password='testpass123')
+        self.client.force_login(self.ayse)
+        self.craft = Craft.objects.create(title='Uşak carpet', description='x', craft_type='carpet', region='Uşak',
+                                          photo=SimpleUploadedFile('x.gif', GIF), contributor=self.ayse)
+        self.data = {'title': 'Uşak carpet', 'description': 'x', 'craft_type': 'carpet', 'region': 'Uşak'}
+
+    def test_color_is_optional(self):
+        self.client.post(f'/crafts/{self.craft.pk}/edit/', self.data)
+        self.craft.refresh_from_db()
+        self.assertEqual(self.craft.color, '')
+        self.assertNotContains(self.client.get(f'/crafts/{self.craft.pk}/'), 'Main colour')
+
+    def test_color_is_shown_on_the_page_and_in_the_api(self):
+        self.client.post(f'/crafts/{self.craft.pk}/edit/', {**self.data, 'color': '#9b2226'})
+        self.assertContains(self.client.get(f'/crafts/{self.craft.pk}/'), '#9b2226')
+        self.assertEqual(self.client.get(f'/api/crafts/{self.craft.pk}/').json()['color'], '#9b2226')
+
+    def test_wrong_color_is_rejected(self):
+        response = self.client.post(f'/crafts/{self.craft.pk}/edit/', {**self.data, 'color': 'red'})
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('color', response.context['form'].errors)
+
+
+# FR-11, FR-24 and FR-27 had no test of their own
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp())
+class RequirementTests(TestCase):
+    def setUp(self):
+        self.admin = User.objects.create_superuser(username='admin', password='testpass123')
+        self.ayse = User.objects.create_user(username='ayse', password='testpass123')
+        self.craft = Craft.objects.create(title='Uşak carpet', description='x', craft_type='carpet', region='Uşak',
+                                          photo=SimpleUploadedFile('x.gif', GIF), contributor=self.ayse)
+        self.story = Story.objects.create(craft=self.craft, author=self.ayse, body='On a loom.')
+        self.client.force_login(self.admin)
+
+    def test_unknown_craft_type_is_rejected(self):
+        form = CraftForm({'title': 'x', 'description': 'x', 'craft_type': 'spaceship', 'region': 'x'})
+        self.assertIn('craft_type', form.errors)
+
+    def test_moderator_edits_content_in_admin(self):
+        self.client.post(f'/admin/archive/story/{self.story.pk}/change/',
+                         {'craft': self.craft.pk, 'author': self.ayse.pk, 'body': 'Edited.'})
+        self.client.post(f'/admin/archive/craft/{self.craft.pk}/change/', {
+            'title': 'Edited', 'description': 'x', 'craft_type': 'carpet', 'region': 'Uşak', 'contributor': self.ayse.pk})
+        self.story.refresh_from_db()
+        self.craft.refresh_from_db()
+        self.assertEqual([self.story.body, self.craft.title], ['Edited.', 'Edited'])
+
+    def test_moderator_deletes_content_in_admin(self):
+        self.client.post(f'/admin/archive/story/{self.story.pk}/delete/', {'post': 'yes'})
+        self.assertFalse(Story.objects.exists())
+        self.client.post(f'/admin/archive/craft/{self.craft.pk}/delete/', {'post': 'yes'})
+        self.assertFalse(Craft.objects.exists())
+
+    def test_moderator_deactivates_user_in_admin(self):
+        page = self.client.get(f'/admin/archive/user/{self.ayse.pk}/change/')
+        # Send the form back as it is, without the "active" tick
+        data = {k: v for k, v in page.context['adminform'].form.initial.items() if isinstance(v, str)}
+        joined = self.ayse.date_joined
+        data.update({'date_joined_0': joined.strftime('%Y-%m-%d'), 'date_joined_1': joined.strftime('%H:%M:%S')})
+        self.client.post(f'/admin/archive/user/{self.ayse.pk}/change/', data)
+        self.ayse.refresh_from_db()
+        self.assertFalse(self.ayse.is_active)
+        self.assertFalse(self.client.login(username='ayse', password='testpass123'))
+
+    def test_no_sale_words_in_the_api(self):
+        schema = self.client.get('/api/schema/').content.decode().lower()
+        for word in ['price', 'payment', 'auction', 'cart', 'order']:
+            self.assertNotIn(word, schema)

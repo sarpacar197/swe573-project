@@ -14,4 +14,21 @@
     }).addTo(map);
     return map;
   }
+
+  // Adds a pin with a popup for each craft in the json_script element with this id
+  function addPins(map, id) {
+    for (const pin of JSON.parse(document.getElementById(id).textContent)) {
+      // Built with textContent so a title cannot inject HTML
+      const popup = document.createElement('div');
+      const link = document.createElement('a');
+      const photo = document.createElement('img');
+      link.href = pin.url;
+      link.textContent = pin.title;
+      photo.src = pin.photo;
+      photo.alt = pin.title;
+      photo.width = 120;
+      popup.append(photo, document.createElement('br'), link, document.createElement('br'), pin.region);
+      L.marker([pin.lat, pin.lon]).addTo(map).bindPopup(popup);
+    }
+  }
 </script>
