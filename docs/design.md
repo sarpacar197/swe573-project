@@ -45,6 +45,7 @@ Dependencies:
 | | craft_type | `CharField(max_length=20, choices=CraftType.choices)` | carpet, kilim, pottery, weaving, embroidery, woodwork, metalwork, glass, basketry, other |
 | | region | `CharField(max_length=100)` | free text, e.g. "Uşak, Aegean" |
 | | materials, technique | `CharField(max_length=200, blank=True)` | optional |
+| | color | `CharField(max_length=7, blank=True)` | optional main colour as a hex code like `#9b2226`, checked by a validator |
 | | latitude, longitude | `DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)` | optional; -90..90 and -180..180 checked by validators |
 | | photo | `ImageField(upload_to="crafts/")` | max 5 MB (validator on the model, so the form and the API use the same rule) |
 | | contributor | `ForeignKey(User, on_delete=CASCADE, related_name="crafts")` | set automatically to the logged-in user |
@@ -164,7 +165,7 @@ Authentication: `Token <key>` header (DRF `TokenAuthentication`) or the browser 
 | GET, PATCH | `/api/users/me/` | Token | Read / update own profile | FR-06 | No |
 | GET | `/api/crafts/` | Public | List crafts; query params `craft_type`, `region`, `search` (title or description), `page` | FR-08, FR-20 to FR-23 | Yes |
 | POST | `/api/crafts/` | Token | Create a craft (multipart, with photo) | FR-07 | Yes |
-| GET | `/api/crafts/{id}/` | Public | Craft detail, with materials, technique, latitude, longitude and parts | FR-09, FR-28, FR-29, FR-30 | Yes |
+| GET | `/api/crafts/{id}/` | Public | Craft detail, with materials, technique, latitude, longitude, colour and parts | FR-09, FR-28 to FR-31 | Yes |
 | PUT, PATCH, DELETE | `/api/crafts/{id}/` | Token (owner, others 403) | Edit / delete own craft | FR-10 | Final |
 | GET | `/api/crafts/{id}/stories/` | Public | List stories of a craft, oldest first | FR-15 | Yes |
 | POST | `/api/crafts/{id}/stories/` | Token | Add a making story | FR-13 | Yes |
@@ -181,7 +182,7 @@ Authentication: `Token <key>` header (DRF `TokenAuthentication`) or the browser 
 
 | URL | Page | Auth | MVP |
 |---|---|---|---|
-| `/` | Craft list with type/region filters | Public | Yes |
+| `/` | Craft list with type/region filters and a map of the listed crafts | Public | Yes |
 | `/crafts/new/` | Add craft form | Login | Yes |
 | `/crafts/{id}/` | Craft detail, stories, add-story form | Public (form: login) | Yes |
 | `/crafts/{id}/edit/` | Edit own craft, with the map | Owner | Final |
