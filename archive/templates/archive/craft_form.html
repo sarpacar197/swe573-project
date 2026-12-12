@@ -19,6 +19,35 @@
       <legend>Details (optional)</legend>
       {{ form.materials.as_field_group }}
       {{ form.technique.as_field_group }}
+      <label for="picker">Main colour</label>
+      {{ form.color.errors }}
+      <div class="color-row">
+        {{ form.color }}
+        <input type="color" id="picker" value="{{ form.color.value|default:'#ffffff' }}">
+        <!-- Common natural dye colours, a click puts the colour in the picker -->
+        <button type="button" class="dye" style="background: #9b2226" data-color="#9b2226" title="Madder red" aria-label="Madder red"></button>
+        <button type="button" class="dye" style="background: #1d3557" data-color="#1d3557" title="Indigo" aria-label="Indigo"></button>
+        <button type="button" class="dye" style="background: #e0a526" data-color="#e0a526" title="Saffron yellow" aria-label="Saffron yellow"></button>
+        <button type="button" class="dye" style="background: #5a7d3a" data-color="#5a7d3a" title="Weld green" aria-label="Weld green"></button>
+        <button type="button" class="dye" style="background: #6b4226" data-color="#6b4226" title="Walnut brown" aria-label="Walnut brown"></button>
+        <button type="button" class="dye" style="background: #b87333" data-color="#b87333" title="Copper" aria-label="Copper"></button>
+        <button type="button" class="dye" style="background: #efe6d2" data-color="#efe6d2" title="Undyed wool" aria-label="Undyed wool"></button>
+        <button type="button" class="dye" style="background: #222222" data-color="#222222" title="Black" aria-label="Black"></button>
+        <button type="button" class="dye" style="background: white" data-color="" title="No colour" aria-label="No colour">&times;</button>
+        <span id="color-name">{{ form.color.value|default:"No colour" }}</span>
+      </div>
+      <script>
+        // id_color is the hidden field that is saved, it stays empty if no colour is picked
+        function setColor(color, name) {
+          document.getElementById('id_color').value = color;
+          document.getElementById('picker').value = color || '#ffffff';
+          document.getElementById('color-name').textContent = name;
+        }
+        document.getElementById('picker').addEventListener('input', event => setColor(event.target.value, event.target.value));
+        for (const dye of document.querySelectorAll('.dye')) {
+          dye.addEventListener('click', () => setColor(dye.dataset.color, dye.title));
+        }
+      </script>
       <p><strong>Location:</strong> click on the map to place the pin.</p>
       {{ form.latitude.errors }}{{ form.longitude.errors }}
       {{ form.latitude }}{{ form.longitude }}

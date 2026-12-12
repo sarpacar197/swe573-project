@@ -9,6 +9,7 @@
   {{ craft.description|linebreaks }}
   {% if craft.materials %}<p><strong>Materials:</strong> {{ craft.materials }}</p>{% endif %}
   {% if craft.technique %}<p><strong>Technique:</strong> {{ craft.technique }}</p>{% endif %}
+  {% if craft.color %}<p><strong>Main colour:</strong> <span class="swatch" style="background: {{ craft.color }}"></span> {{ craft.color }}</p>{% endif %}
   {% if craft.parts.all %}
     <h2>Parts</h2>
     {% for part in craft.parts.all %}

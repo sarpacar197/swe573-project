@@ -16,9 +16,9 @@ class SignUpForm(UserCreationForm):
 class CraftForm(forms.ModelForm):
     class Meta:
         model = Craft
-        fields = ['title', 'description', 'craft_type', 'region', 'materials', 'technique', 'photo', 'latitude', 'longitude']
-        # Filled by clicking on the map
-        widgets = {'latitude': forms.HiddenInput, 'longitude': forms.HiddenInput}
+        fields = ['title', 'description', 'craft_type', 'region', 'materials', 'technique', 'color', 'photo', 'latitude', 'longitude']
+        # Filled by clicking on the map and on the colour buttons
+        widgets = {'latitude': forms.HiddenInput, 'longitude': forms.HiddenInput, 'color': forms.HiddenInput}
 
 
 class StoryForm(forms.ModelForm):
